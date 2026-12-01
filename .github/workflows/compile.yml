@@ -17,6 +17,7 @@ jobs:
         run: |
           wget https://github.com/premake/premake-core/releases/download/v5.0.0/premake-5.0.0-linux-glibc-2.43.tar.gz
           tar xvf premake-5.0.0-linux-glibc-2.43.tar.gz
+          chmod +x ./premake5
 
       - name: Generate build files
         run: |
