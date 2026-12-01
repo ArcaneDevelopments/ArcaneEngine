@@ -1,5 +1,5 @@
 # Platform Detection
-The platform detection component detects what operating system, CPU architecture acompiler the engine is built on and defines the following macro's in the ```Platform.hpp``` file 
+The platform detection component detects what operating system, CPU architecture and compiler the engine is built on and defines the following macro's in the ```Platform.hpp``` file 
 
 | Operating System | Macro                     |
 |------------------|---------------------------|
