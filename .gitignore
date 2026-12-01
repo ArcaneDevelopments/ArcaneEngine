@@ -1,2 +1,4 @@
 Build
 Binaries
+.cache
+compile_commands.json

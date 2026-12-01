@@ -30,3 +30,13 @@ project "Arcane.Core"
 			"AR_PLATFORM_BUILD_CONFIG_RELEASE=1"
 		}
 		optimize "Speed"
+
+	filter "system:windows"
+		links {
+			"Arcane.Backend.Windows"
+		}
+
+	filter "system:linux"
+		links {
+			"Arcane.Backend.Linux"
+		}
