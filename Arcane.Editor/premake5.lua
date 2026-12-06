@@ -21,6 +21,7 @@ project "Arcane.Editor"
 	}
 
 	links {
+		"Arcane.Backend.Linux",
 		"Arcane.Core"
 	}
 

@@ -16,6 +16,7 @@ project "Arcane.Backend.Linux"
 	}
 
 	includedirs {
+		"%{wks.location}/../Arcane.Core/Source",
 		"./Source"
 	}
 

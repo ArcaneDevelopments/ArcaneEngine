@@ -33,6 +33,28 @@
 #	endif
 #endif
 
-namespace Arcane { }
+namespace Arcane {
+
+#if defined(AR_PLATFORM_COMPILER_GNU)
+	using I8 = __INT8_TYPE__;
+	using I16 = __INT16_TYPE__;
+	using I32 = __INT32_TYPE__;
+	using I64 = __INT64_TYPE__;
+
+	using U8 = __UINT8_TYPE__;
+	using U16 = __UINT16_TYPE__;
+	using U32 = __UINT32_TYPE__;
+	using U64 = __UINT64_TYPE__;
+
+	using C8 = char;
+	using C16 = wchar_t;
+
+	using B8 = __UINT8_TYPE__;
+#endif
+
+	using F32 = float;
+	using F64 = double;
+
+}
 
 #endif // AR_CORE_PLATFORM_HPP_

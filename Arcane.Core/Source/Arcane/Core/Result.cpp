@@ -1,0 +1,25 @@
+#include "./Result.hpp"
+
+namespace Arcane {
+
+	Result<void> Result<void>::Success() {
+		Result<void> result;
+		result.mIsError = false;
+
+		return result;
+	}
+
+	Result<void> Result<void>::Error(const C8* description) {
+		U64 length = 0;
+		for (length = 0; description[length] != 0; length++);
+		if (length > MAX_ERROR_DESCRIPTION_LENGTH) length = MAX_ERROR_DESCRIPTION_LENGTH;
+
+		Result<void> result;
+		result.mIsError = true;
+		for (U64 i = 0; i < length; i++) result.ErrorDescription[i] = description[i];	
+		result.ErrorDescription[length] = 0;
+
+		return result;
+	}
+
+}

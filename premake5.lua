@@ -2,10 +2,10 @@ workspace "Arcane Engine"
 	configurations { "Debug", "Release" }
 	location "./Build"
 
-	include "./Arcane.Core"
+	toolset "gcc"
 
-	filter "system:windows"
-		include "./Arcane.Backend.Windows"
+	include "./Arcane.Core"
+	include "./Arcane.Editor"
 
 	filter "system:linux"
 		include "./Arcane.Backend.Linux"
