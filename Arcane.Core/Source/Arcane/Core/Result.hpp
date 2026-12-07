@@ -29,21 +29,22 @@ namespace Arcane {
 		static Result<T> Error(ErrorCode code, const C8* description);
 
 		Result();
+		Result(const Result<T>& copy) = delete;
+		Result<T>& operator=(const Result<T>& copy) = delete;
+		Result(Result<T>&& move);
+		Result<T>& operator=(Result<T>&& move);
 		~Result();
 
 		inline B8 IsError() const { return mErrorCode != ErrorCode::NO_ERROR; }
 		inline ErrorCode GetErrorCode() const { return mErrorCode; }
-		inline const C8* GetErrorDescription() const { return mData.ErrorDescription; }
+		inline const C8* GetErrorDescription() const { return mErrorDescription; }
 
-		inline const T& GetValue() const { return mData.Value; }
-		inline T& GetValue() { return mData.Value; }
+		inline const T& GetValue() const { return mValue; }
+		inline T& GetValue() { return mValue; }
 
 	private:
-		union {
-			T Value;
-			C8 ErrorDescription[MAX_ERROR_DESCRIPTION_LENGTH + 1];
-		} mData;
-
+		T mValue;
+		C8 mErrorDescription[MAX_ERROR_DESCRIPTION_LENGTH + 1];
 		ErrorCode mErrorCode;
 	};
 
@@ -63,10 +64,10 @@ namespace Arcane {
 
 		inline B8 IsError() const { return mErrorCode != ErrorCode::NO_ERROR; }
 		inline ErrorCode GetErrorCode() const { return mErrorCode; }
-		inline const C8* GetErrorDescription() const { return ErrorDescription; }
+		inline const C8* GetErrorDescription() const { return mErrorDescription; }
 
 	private:
-		C8 ErrorDescription[MAX_ERROR_DESCRIPTION_LENGTH + 1];
+		C8 mErrorDescription[MAX_ERROR_DESCRIPTION_LENGTH + 1];
 		ErrorCode mErrorCode;
 	};
 
@@ -74,7 +75,7 @@ namespace Arcane {
 	Result<T> Result<T>::Success(T& value) {
 		Result<T> result;
 		result.mErrorCode = ErrorCode::NO_ERROR;
-		result.mData.Value = Move(value);
+		result.mValue = Move(value);
 
 		return result;
 	}
@@ -83,7 +84,7 @@ namespace Arcane {
 	Result<T> Result<T>::Success(T&& value) {
 		Result<T> result;
 		result.mErrorCode = ErrorCode::NO_ERROR;
-		result.mData.Value = Move(value);
+		result.mValue = Move(value);
 
 		return result;
 	}
@@ -96,8 +97,8 @@ namespace Arcane {
 
 		Result<T> result;
 		result.mErrorCode = code;
-		for (U64 i = 0; i < length; i++) result.mData.ErrorDescription[i] = description[i];	
-		result.mData.ErrorDescription[length] = 0;
+		for (U64 i = 0; i < length; i++) result.mErrorDescription[i] = description[i];	
+		result.mErrorDescription[length] = 0;
 
 		return result;
 	}
@@ -106,10 +107,31 @@ namespace Arcane {
 	Result<T>::Result() { }
 
 	template<typename T>
+	Result<T>::Result(Result<T>&& move) : mErrorCode(move.mErrorCode) {
+		if (mErrorCode == ErrorCode::NO_ERROR) {
+			mValue = Move(move.mValue);
+		} else {
+			for (U64 i = 0; i < MAX_ERROR_DESCRIPTION_LENGTH; i++) mErrorDescription[i] = move.mErrorDescription[i];
+		}
+	}
+
+	template<typename T>
+	Result<T>& Result<T>::operator=(Result<T>&& move) {
+		mErrorCode = move.mErrorCode;
+		if (mErrorCode == ErrorCode::NO_ERROR) {
+			mValue = Move(move.mValue);
+		} else {
+			for (U64 i = 0; i < MAX_ERROR_DESCRIPTION_LENGTH; i++) mErrorDescription[i] = move.mErrorDescription[i];
+		}
+
+		return *this;
+	}
+
+	template<typename T>
 	Result<T>::~Result() {
 		if (mErrorCode != ErrorCode::NO_ERROR) return;
 
-		DestroyAt<T>(&mData.Value);
+		DestroyAt<T>(&mValue);
 	}
 
 }

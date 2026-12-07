@@ -6,9 +6,9 @@
 namespace Arcane::Tests {
 
 	I32 RunLinearAllocatorTests() {
-		using namespace LinearAllocator;
+		using namespace LinearAllocatorTests;
 
-		Arcane::TestGroup linearAllocatorTests{ "Linear Allocator" };
+		TestGroup linearAllocatorTests{ "Linear Allocator" };
 
 		linearAllocatorTests.Begin();
 		AR_RUN_TEST(linearAllocatorTests, AllocationSucceeds);
@@ -21,10 +21,13 @@ namespace Arcane::Tests {
 		return linearAllocatorTests.FailedTests;
 	}
 
-	namespace LinearAllocator {
+	namespace LinearAllocatorTests {
 
 		Result<void> AllocationSucceeds() {
-			Arcane::LinearAllocator allocator{ 1024 * 1024 };
+			Result<LinearAllocator> allocatorCreateResult = LinearAllocator::Create(1024 * 1024);
+			AR_EXPECT_SUCCESS(allocatorCreateResult);
+
+			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 			
 			for (U64 i = 0; i < 3; i++) {
 				Result<void*> allocationResult = allocator.Allocate(256, 0);	
@@ -37,7 +40,10 @@ namespace Arcane::Tests {
 		}
 
 		Result<void> AllocationWithAlignmentSucceeds() {
-			Arcane::LinearAllocator allocator{ 1024 * 1024 };
+			Result<LinearAllocator> allocatorCreateResult = LinearAllocator::Create(1024 * 1024);
+			AR_EXPECT_SUCCESS(allocatorCreateResult);
+
+			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
 			Result<void*> paddingResult = allocator.Allocate(4, 0); 
 			AR_EXPECT_SUCCESS(paddingResult);
@@ -52,7 +58,7 @@ namespace Arcane::Tests {
 		}
 
 		Result<void> AllocationWithInvalidAllocatorFails() {
-			Arcane::LinearAllocator allocator{};
+			LinearAllocator allocator{};
 
 			Result<void*> allocationResult = allocator.Allocate(256, 0);
 			AR_EXPECT_ERROR(allocationResult, ErrorCode::INVALID_OBJECT);
@@ -61,7 +67,10 @@ namespace Arcane::Tests {
 		}
 
 		Result<void> OutOfMemoryFails() {
-			Arcane::LinearAllocator allocator{ 1024 * 1024 };
+			Result<LinearAllocator> allocatorCreateResult = LinearAllocator::Create(1024 * 1024);
+			AR_EXPECT_SUCCESS(allocatorCreateResult);
+
+			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
 			Result<void*> fillResult = allocator.Allocate(900 * 1024, 0);
 			AR_EXPECT_SUCCESS(fillResult);
@@ -73,7 +82,10 @@ namespace Arcane::Tests {
 		}
 
 		Result<void> AllocatorResetSucceeds() {
-			Arcane::LinearAllocator allocator{ 1024 * 1024 };
+			Result<LinearAllocator> allocatorCreateResult = LinearAllocator::Create(1024 * 1024);
+			AR_EXPECT_SUCCESS(allocatorCreateResult);
+
+			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
 			Result<void*> firstAllocationResult = allocator.Allocate(256, 16); 
 			AR_EXPECT_SUCCESS(firstAllocationResult);

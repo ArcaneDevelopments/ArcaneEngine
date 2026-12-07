@@ -16,8 +16,8 @@ namespace Arcane {
 
 		Result<void> result;
 		result.mErrorCode = code;
-		for (U64 i = 0; i < length; i++) result.ErrorDescription[i] = description[i];	
-		result.ErrorDescription[length] = 0;
+		for (U64 i = 0; i < length; i++) result.mErrorDescription[i] = description[i];	
+		result.mErrorDescription[length] = 0;
 
 		return result;
 	}

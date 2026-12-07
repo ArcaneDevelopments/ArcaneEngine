@@ -27,7 +27,7 @@ namespace Arcane {
 		if (accessFlags & MEMORY_ACCESS_EXECUTE) protectionFlags |= PROT_EXEC;
 
 		void* pointer = mmap(nullptr, actualLength, protectionFlags, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-		if (pointer == nullptr) {
+		if (pointer == MAP_FAILED) {
 			if (errno == ENOMEM) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
 			return Result<void*>::Error(ErrorCode::SYSTEM_ERROR, "An unknown internal system error occurred.");
 		}
@@ -40,7 +40,7 @@ namespace Arcane {
 		if (length == 0) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Region length is 0.");
 
 		int result = munmap(pointer, length);
-		if (result == -1) {
+		if (result != 0) {
 			if (errno == EINVAL) return Result<void>::Error(ErrorCode::SYSTEM_ERROR, "The given memory region is out of bounds for the current process.");
 			return Result<void>::Error(ErrorCode::SYSTEM_ERROR, "An unknown internal system error occurred");
 		}

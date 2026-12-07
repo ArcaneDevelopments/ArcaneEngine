@@ -72,17 +72,39 @@ namespace Arcane {
 	class LinearAllocator : public IAllocator {
 	public:
 		/**
+		 * Reserves ```length``` bytes of read/write virtual memory.
+		 *
+		 * @param length Capacity of the allocator in bytes. 
+		 * @returns The created allocator.
+		 *
+		 * **Errors**:
+		 * * ```INVALID_ARGUMENT``` if ```length``` == 0.
+		 * * ```OUT_OF_MEMORY``` if the process is out of memory.
+		 */
+		static Result<LinearAllocator> Create(U64 length);
+
+		/**
 		 * Creates an empty allocator with no backing memory.
 		 */
 		LinearAllocator();
-		LinearAllocator(U64 length);
 		LinearAllocator(const LinearAllocator& copy) = delete;
 		LinearAllocator& operator=(const LinearAllocator& copy) = delete;
 		LinearAllocator(LinearAllocator&& move);
 		LinearAllocator& operator=(LinearAllocator&& move);
+
+		/**
+		 * Resets this allocator and returns its memory back to the operating system.
+		 */
 		~LinearAllocator();
 
+		/**
+		 * Rewinds the allocator to the start and erases all data allocated.
+		 */
 		void Reset();
+
+		/**
+		 * Returns the address of the next block
+		 */
 		virtual Result<void*> Allocate(U64 length, U64 alignment) override;
 		virtual void Deallocate(void*) override { }
 

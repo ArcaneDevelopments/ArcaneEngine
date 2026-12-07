@@ -8,7 +8,7 @@ namespace Arcane::Tests {
 
 	I32 RunLinearAllocatorTests();
 
-	namespace LinearAllocator {
+	namespace LinearAllocatorTests {
 
 		Result<void> AllocationSucceeds();
 		Result<void> AllocationWithAlignmentSucceeds();

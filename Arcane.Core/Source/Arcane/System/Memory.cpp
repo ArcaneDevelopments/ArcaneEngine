@@ -25,20 +25,18 @@ namespace Arcane {
 	
 	LinearAllocator::LinearAllocator() : mAddress(nullptr), mCapacity(0), mPointer(nullptr), mAllocatedBytes(0) { }
 
-	LinearAllocator::LinearAllocator(U64 length) : mAllocatedBytes(0) {
+	Result<LinearAllocator> LinearAllocator::Create(U64 length) {
+		LinearAllocator allocator{};
+
 		Result<void*> result = AllocateVirtual(length, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
-		if (result.IsError()) {
-			// TODO: Report error
-			mAddress = nullptr;
-			mCapacity = 0;
-			mPointer = nullptr;
-			return;
-		}
+		if (result.IsError()) { return Result<LinearAllocator>::Error(result.GetErrorCode(), result.GetErrorDescription()); }
 
-		mAddress = reinterpret_cast<U8*>(result.GetValue());
-		mCapacity = length;
+		allocator.mAddress = reinterpret_cast<U8*>(result.GetValue());
+		allocator.mCapacity = length;
+		allocator.mPointer = allocator.mAddress;
+		allocator.mAllocatedBytes = 0;
 
-		mPointer = mAddress;
+		return Result<LinearAllocator>::Success(allocator);
 	}
 
 	LinearAllocator::LinearAllocator(LinearAllocator&& move) : mAddress(move.mAddress), mCapacity(move.mCapacity), mPointer(move.mPointer), mAllocatedBytes(move.mAllocatedBytes) {
