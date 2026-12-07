@@ -41,6 +41,27 @@ namespace Arcane {
 		mPointer = mAddress;
 	}
 
+	LinearAllocator::LinearAllocator(LinearAllocator&& move) : mAddress(move.mAddress), mCapacity(move.mCapacity), mPointer(move.mPointer), mAllocatedBytes(move.mAllocatedBytes) {
+		move.mAddress = nullptr;	
+		move.mCapacity = 0;
+		move.mPointer = nullptr;
+		move.mAllocatedBytes = 0;
+	}
+
+	LinearAllocator& LinearAllocator::operator=(LinearAllocator&& move) {
+		mAddress = move.mAddress;
+		mCapacity = move.mCapacity;
+		mPointer = move.mPointer;
+		mAllocatedBytes = move.mAllocatedBytes;
+
+		move.mAddress = nullptr;	
+		move.mCapacity = 0;
+		move.mPointer = nullptr;
+		move.mAllocatedBytes = 0;
+
+		return *this;
+	}
+
 	LinearAllocator::~LinearAllocator() {
 		Reset();
 		DeallocateVirtual(mAddress, mCapacity);

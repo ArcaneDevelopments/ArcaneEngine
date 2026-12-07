@@ -66,10 +66,20 @@ namespace Arcane {
 		virtual U64 GetAllocatedBytes() const = 0;
 	};
 
+	/**
+	 *
+	 */
 	class LinearAllocator : public IAllocator {
 	public:
+		/**
+		 *
+		 */
 		LinearAllocator();
 		LinearAllocator(U64 length);
+		LinearAllocator(const LinearAllocator& copy) = delete;
+		LinearAllocator& operator=(const LinearAllocator& copy) = delete;
+		LinearAllocator(LinearAllocator&& move);
+		LinearAllocator& operator=(LinearAllocator&& move);
 		~LinearAllocator();
 
 		void Reset();
