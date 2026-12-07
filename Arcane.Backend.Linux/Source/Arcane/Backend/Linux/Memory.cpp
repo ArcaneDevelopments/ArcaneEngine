@@ -15,7 +15,7 @@ namespace Arcane {
 
 	Result<void*> AllocateVirtual(U64 length, MemoryAccessFlags accessFlags) {
 		if (length == 0) return Result<void*>::Error("Requested length is 0.");
-		if (accessFlags == 0) return Result<void*>::Error("Requested memory accessis 0.");
+		if (accessFlags == 0) return Result<void*>::Error("Requested memory access is 0.");
 
 		const U64 pageSize = GetPageSize();
 		

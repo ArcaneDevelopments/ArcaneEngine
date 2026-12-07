@@ -1,4 +1,4 @@
-name: 'Compile'
+name: 'Compile and Test'
 on:
   push:
     branches:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   compile_test_linux:
-    name: 'Compile (Linux)'
+    name: 'Compile and Test (Linux)'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,3 +30,11 @@ jobs:
       - name: Build project (Release) 
         run: |
           make -C ./Build config=release
+
+      - name: Run tests (Debug)
+        run: |
+          ./Arcane.Tests/Binaries/Output/Debug/Arcane.Tests
+
+      - name: Run tests (Release)
+        run: |
+          ./Arcane.Tests/Binaries/Output/Release/Arcane.Tests

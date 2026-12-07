@@ -6,6 +6,7 @@ workspace "Arcane Engine"
 
 	include "./Arcane.Core"
 	include "./Arcane.Editor"
+	include "./Arcane.Tests"
 
 	filter "system:linux"
 		include "./Arcane.Backend.Linux"
