@@ -1,5 +1,5 @@
 #include "./Memory.hpp"
-#include "Arcane/Core/Result.hpp"
+#include <Arcane/Core/Result.hpp>
 
 namespace Arcane {
 
@@ -10,6 +10,14 @@ namespace Arcane {
 			alignment == 4 || 
 			alignment == 8 || 
 			alignment == 16; 
+	}
+
+	void* AlignAddress(void* address, U64 alignment) {
+		if (alignment == 0) return address;
+		if (reinterpret_cast<U64>(address) % alignment == 0) return address;
+		
+		return reinterpret_cast<void*>(
+				reinterpret_cast<U64>(address) + (alignment - (reinterpret_cast<U64>(address) % alignment)));
 	}
 
 	void FillMemory(void* pointer, U64 length, U8 byte) {
@@ -76,7 +84,7 @@ namespace Arcane {
 		if (length == 0) return Result<void*>::Success(nullptr);
 		if (!IsValidMemoryAlignment(alignment)) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment is not a valid memory alignment");
 
-		U8* newPointer = CalculateNextPointer(alignment);
+		U8* newPointer = reinterpret_cast<U8*>(AlignAddress(mPointer, alignment));
 		if (newPointer + length > mAddress + mCapacity) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
 
 		mAllocatedBytes += length;
@@ -85,11 +93,86 @@ namespace Arcane {
 		return Result<void*>::Success(newPointer);
 	}
 
-	U8* LinearAllocator::CalculateNextPointer(U64 alignment) {
-		if (alignment == 0) return mPointer;
-		if (reinterpret_cast<U64>(mPointer) % alignment == 0) return mPointer;
-		
-		return mPointer + (alignment - (reinterpret_cast<U64>(mPointer) % alignment));
+	Result<PoolAllocator> PoolAllocator::Create(U64 count, U64 elementLength, U64 elementAlignment) {
+		PoolAllocator allocator;
+		allocator.mCapacity = count * elementLength;
+
+		Result<void*> address = AllocateVirtual(allocator.mCapacity, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+		if (address.IsError()) return Result<PoolAllocator>::Error(address.GetErrorCode(), address.GetErrorDescription());
+
+		allocator.mAddress = reinterpret_cast<U8*>(address.GetValue());
+		allocator.mFreeList = reinterpret_cast<U8**>(allocator.mAddress);
+		allocator.mElementLength = elementLength;
+		allocator.mElementAlignment = elementAlignment;
+
+		U8** currentAddress = allocator.mFreeList;
+
+		for (U64 i = 0; i < count; i++) {
+			*currentAddress = reinterpret_cast<U8*>(
+					AlignAddress(
+						reinterpret_cast<U8*>(currentAddress) + allocator.mElementLength,
+						allocator.mElementAlignment));
+			currentAddress = reinterpret_cast<U8**>(*currentAddress);
+		}
+
+		*currentAddress = nullptr;
+
+		return Result<PoolAllocator>::Success(allocator);
+	}
+
+	PoolAllocator::PoolAllocator() : mAddress(nullptr), mFreeList(nullptr), mCapacity(0), mElementLength(0), mElementAlignment(0) { }
+
+	PoolAllocator::PoolAllocator(PoolAllocator&& move) : mAddress(move.mAddress), mFreeList(move.mFreeList), mCapacity(move.mCapacity), mElementLength(move.mElementLength), mElementAlignment(move.mElementAlignment) {
+		move.mAddress = nullptr;
+		move.mFreeList = nullptr;
+		move.mCapacity = 0;
+		move.mElementLength = 0;
+		move.mElementAlignment = 0;
+	}
+
+	PoolAllocator& PoolAllocator::operator=(PoolAllocator&& move) {
+		mAddress = move.mAddress;
+		mFreeList = move.mFreeList;
+		mCapacity = move.mCapacity;
+		mElementLength = move.mElementLength;
+		mElementAlignment = move.mElementAlignment;
+
+		move.mAddress = nullptr;
+		move.mFreeList = nullptr;
+		move.mCapacity = 0;
+		move.mElementLength = 0;
+		move.mElementAlignment = 0;
+
+		return *this;
+	}
+
+	PoolAllocator::~PoolAllocator() {
+		DeallocateVirtual(mAddress, mCapacity);
+	}
+
+	Result<void*> PoolAllocator::Allocate(U64 length, U64 alignment) {
+		if (mAddress == nullptr) return Result<void*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (length != mElementLength) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested length is not the same as element length.");
+		if (alignment != mElementAlignment) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested alignment is not the same as element alignment.");
+		if (*mFreeList == nullptr) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
+
+		U8* block = reinterpret_cast<U8*>(mFreeList);
+		mFreeList = reinterpret_cast<U8**>(*mFreeList);	
+
+		mAllocatedBytes += length;
+
+		return Result<void*>::Success(block);
+	}
+
+	void PoolAllocator::Deallocate(void* pointer) {
+		if (mAddress == nullptr) return;
+		if (mAddress > pointer || pointer >= mAddress + mCapacity) return;
+
+		U8* freeList = reinterpret_cast<U8*>(mFreeList);
+		mFreeList = reinterpret_cast<U8**>(pointer);
+		*reinterpret_cast<U8**>(pointer) = freeList;
+
+		mAllocatedBytes -= mElementLength;
 	}
 
 }

@@ -49,6 +49,7 @@ namespace Arcane {
 	Result<void> DeallocateVirtual(void* pointer, U64 length);
 
 	B8 IsValidMemoryAlignment(U64 alignment);
+	void* AlignAddress(void* address, U64 alignment);
 
 	void FillMemory(void* pointer, U64 length, U8 byte);
 	void ZeroMemory(void* source, U64 length);
@@ -70,7 +71,8 @@ namespace Arcane {
 	 * @brief
 	 * An allocator that places allocations one after another in the order they are made. Individual allocations cannot be freed, ```Reset()``` erases all the data at once.  
 	 *
-	 * **Thread safe:** No
+	 * **Thread safe**: No
+	 * **Type safe**: No
 	 */
 	class LinearAllocator : public IAllocator {
 	public:
@@ -142,12 +144,47 @@ namespace Arcane {
 		inline virtual U64 GetAllocatedBytes() const override { return mAllocatedBytes; }
 
 	private:
-		U8* CalculateNextPointer(U64 alignment);
-
 		U8* mAddress;
 		U64 mCapacity;
 
 		U8* mPointer;
+		U64 mAllocatedBytes;
+	};
+
+	/**
+	 * @brief
+	 * @details
+	 * **Thread safe**: No
+	 * **Type safe**: No 
+	 */
+	class PoolAllocator : public IAllocator {
+	public:
+		static constexpr U64 MINIMUM_ELEMENT_LENGTH = sizeof(void*); 
+
+		static Result<PoolAllocator> Create(U64 count, U64 elementLength, U64 elementAlignment);
+
+		PoolAllocator();
+		PoolAllocator(const PoolAllocator& allocator) = delete;
+		PoolAllocator& operator=(const PoolAllocator& allocator) = delete;
+		PoolAllocator(PoolAllocator&& allocator);
+		PoolAllocator& operator=(PoolAllocator&& allocator);
+		~PoolAllocator();
+
+		Result<void*> Allocate() { return Allocate(mElementLength, mElementAlignment); }
+		virtual Result<void*> Allocate(U64 length, U64 alignment) override;
+		void Deallocate(void* pointer) override;
+
+		inline U64 GetElementLength() const { return mElementLength; }
+		inline U64 GetElementAlignment() const { return mElementAlignment; }
+
+		U64 GetTotalCapacity() const override { return mCapacity; }
+		U64 GetAllocatedBytes() const override { return mAllocatedBytes; }
+
+	private:
+		U8* mAddress;	
+		U8** mFreeList;
+		U64 mCapacity;
+		U64 mElementLength, mElementAlignment;
 		U64 mAllocatedBytes;
 	};
 

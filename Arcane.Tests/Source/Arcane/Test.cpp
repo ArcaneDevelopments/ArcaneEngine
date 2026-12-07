@@ -54,25 +54,25 @@ namespace Arcane {
 			Result<void> result = mFunction();
 
 			if (result.IsError()) {
-				std::fprintf(stderr, "* TEST %s -> FAILED.\n\t%s\n", mName, result.GetErrorDescription());
+				std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m: %s.\n\t%s\n", mName, result.GetErrorDescription());
 				mGroup->FailedTests += 1;
 				return false;
 			}
 
 			mGroup->PassedTests += 1;
-			std::fprintf(stdout, "* TEST %s -> PASSED.\n", mName);
+			std::fprintf(stdout, "* TEST \033[32mPASSED\033[0m: %s.\n", mName);
 
 			return true;
 		} else {
 			mGroup->FailedTests += 1;
 			switch (faultCode) {
-				case SIGILL: { std::fprintf(stderr, "* TEST %s -> SIGNAL: ILLEGAL INSTRUCTION!\n", mName); } break;
-				case SIGTRAP: { std::fprintf(stderr, "* TEST %s -> SIGNAL: BREAKPOINT!\n", mName); } break;
-				case SIGBUS: { std::fprintf(stderr, "* TEST %s -> SIGNAL: BUS ERROR!\n", mName); } break;
-				case SIGSEGV: { std::fprintf(stderr, "* TEST %s -> SIGNAL: SEGMENTATION FAULT!\n", mName); } break;
-				case SIGSTKFLT: { std::fprintf(stderr, "* TEST %s -> SIGNAL: STACK FAULT!\n", mName); } break;
-				case SIGSYS: { std::fprintf(stderr, "* TEST %s -> SIGNAL: BAD SYSTEM CALL!\n", mName); } break;
-				default: { std::fprintf(stderr, "* TEST %s -> UNKOWN SIGNAL: %d!\n", mName, faultCode); } break;
+				case SIGILL: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m: %s -> SIGNAL: ILLEGAL INSTRUCTION!\n", mName); } break;
+				case SIGTRAP: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: BREAKPOINT!\n", mName); } break;
+				case SIGBUS: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: BUS ERROR!\n", mName); } break;
+				case SIGSEGV: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: SEGMENTATION FAULT!\n", mName); } break;
+				case SIGSTKFLT: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: STACK FAULT!\n", mName); } break;
+				case SIGSYS: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: BAD SYSTEM CALL!\n", mName); } break;
+				default: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> UNKOWN SIGNAL: %d!\n", mName, faultCode); } break;
 			}
 			return false;
 		}
