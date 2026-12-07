@@ -6,9 +6,15 @@
 
 namespace Arcane::Tests {
 
-	void RunVirtualMemoryAllocationTests(TestResults& results);
+	void RunVirtualMemoryAllocationTests();
 
-	Result<void> VirtualMemoryAllocation_AllocateAndDeallocateVirtual();
+	namespace VirtualMemoryAllocation {
+		Result<void> AllocateAndDeallocateVirtual();
+		Result<void> AllocationWithInvalidLengthFails();
+		Result<void> AllocationWithInvalidAccessFails();
+		Result<void> DeallocationWithInvalidPointerFails();
+		Result<void> DeallocationWithInvalidLengthFails();
+	}
 
 }
 

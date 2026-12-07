@@ -11,6 +11,7 @@ namespace Arcane {
 	public:
 		static constexpr U64 MAX_ERROR_DESCRIPTION_LENGTH = 127;
 
+		static Result<T> Success(T&& value);
 		static Result<T> Success(T& value);
 		static Result<T> Error(const C8* description);
 
@@ -52,6 +53,15 @@ namespace Arcane {
 
 	template<typename T>
 	Result<T> Result<T>::Success(T& value) {
+		Result<T> result;
+		result.mIsError = false;
+		result.mData.Value = Move(value);
+
+		return result;
+	}
+
+	template<typename T>
+	Result<T> Result<T>::Success(T&& value) {
 		Result<T> result;
 		result.mIsError = false;
 		result.mData.Value = Move(value);

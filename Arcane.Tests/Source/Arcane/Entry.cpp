@@ -1,23 +1,18 @@
 #include <Arcane/Tests/VirtualMemoryAllocation.hpp>
+#include <Arcane/Test.hpp>
 
 #include <csignal>
 #include <signal.h>
-#include <cstdlib>
-#include <cstdio>
-
-void HandleSignals(int signal) {
-	static_cast<void>(signal);
-	std::fprintf(stderr, "!! SEGFAULT !!\n");
-	std::exit(1);
-}
 
 int main(void) {
-	Arcane::TestResults results{};
-	signal(SIGSEGV, HandleSignals);
-	signal(SIGBUS, HandleSignals);
+	signal(SIGILL, Arcane::SignalHandler);
+	signal(SIGTRAP, Arcane::SignalHandler);
+	signal(SIGBUS, Arcane::SignalHandler);
+	signal(SIGSEGV, Arcane::SignalHandler);
+	signal(SIGSTKFLT, Arcane::SignalHandler);
+	signal(SIGSYS, Arcane::SignalHandler);
 
-	Arcane::Tests::RunVirtualMemoryAllocationTests(results);
+	Arcane::Tests::RunVirtualMemoryAllocationTests();
 
-	std::printf("Results: %u/%u tests succeeded.\n", results.SucceededTests, results.TestCount);
 	return 0;
 }
