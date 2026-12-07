@@ -76,16 +76,20 @@ namespace Arcane {
 		if (length == 0) return Result<void*>::Success(nullptr);
 		if (!IsValidMemoryAlignment(alignment)) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment is not a valid memory alignment");
 
-		U8* newPointer = nullptr;
-		if (alignment != 0) newPointer = mPointer + (alignment - (reinterpret_cast<U64>(mPointer) % alignment));
-		else newPointer = mPointer;
-		if (newPointer + length >= mAddress + mCapacity) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
+		U8* newPointer = CalculateNextPointer(alignment);
+		if (newPointer + length > mAddress + mCapacity) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
 
 		mAllocatedBytes += length;
-
 		mPointer = newPointer + length;
 
 		return Result<void*>::Success(newPointer);
+	}
+
+	U8* LinearAllocator::CalculateNextPointer(U64 alignment) {
+		if (alignment == 0) return mPointer;
+		if (reinterpret_cast<U64>(mPointer) % alignment == 0) return mPointer;
+		
+		return mPointer + (alignment - (reinterpret_cast<U64>(mPointer) % alignment));
 	}
 
 }

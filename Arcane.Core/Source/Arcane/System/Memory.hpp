@@ -67,11 +67,15 @@ namespace Arcane {
 	};
 
 	/**
+	 * @brief
+	 * An allocator that places allocations one after another in the order they are made. Individual allocations cannot be freed, ```Reset()``` erases all the data at once.  
 	 *
+	 * **Thread safe:** No
 	 */
 	class LinearAllocator : public IAllocator {
 	public:
 		/**
+		 * @brief
 		 * Reserves ```length``` bytes of read/write virtual memory.
 		 *
 		 * @param length Capacity of the allocator in bytes. 
@@ -84,6 +88,7 @@ namespace Arcane {
 		static Result<LinearAllocator> Create(U64 length);
 
 		/**
+		 * @brief
 		 * Creates an empty allocator with no backing memory.
 		 */
 		LinearAllocator();
@@ -93,25 +98,52 @@ namespace Arcane {
 		LinearAllocator& operator=(LinearAllocator&& move);
 
 		/**
+		 * @brief
 		 * Resets this allocator and returns its memory back to the operating system.
 		 */
 		~LinearAllocator();
 
 		/**
+		 * @brief
 		 * Rewinds the allocator to the start and erases all data allocated.
 		 */
 		void Reset();
 
 		/**
-		 * Returns the address of the next block
+		 * @brief
+		 * Allocates ```length``` bytes from the block, starting at an address that is a multiple of ```alignment```.
+		 * @param length The number of bytes to allocate.
+		 * @param alignment Required alignment: 0, 2, 4, 8 or 16.
+		 * @returns A ```Result<void*>``` holding the start of the new block, or an error.
+		 *
+		 * **Errors:**
+		 * * ```INVALID_OBJECT``` The allocator has no backing memory.
+		 * * ```INVALID_ARGUMENT``` ```alignment``` is not a valid memory alignment.
+		 * * ```OUT_OF_MEMORY``` the aligned start plus length is out of bounds for this allocator.
 		 */
 		virtual Result<void*> Allocate(U64 length, U64 alignment) override;
+
+		/**
+		 * @brief
+		 * Does nothing. Memory is reclaimed only by ```Reset()```.
+		 */
 		virtual void Deallocate(void*) override { }
 
+		/**
+		 * @brief
+		 * Returns The capacity of this allocator. 
+		 */
 		inline virtual U64 GetTotalCapacity() const override { return mCapacity; }
+
+		/**
+		 * @brief
+		 * Returns the amount of bytes dedicated to objects allocated using this allocator. This excludes memory alignment padding.
+		 */
 		inline virtual U64 GetAllocatedBytes() const override { return mAllocatedBytes; }
 
 	private:
+		U8* CalculateNextPointer(U64 alignment);
+
 		U8* mAddress;
 		U64 mCapacity;
 
