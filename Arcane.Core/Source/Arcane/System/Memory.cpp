@@ -1,0 +1,71 @@
+#include "./Memory.hpp"
+#include "Arcane/Core/Result.hpp"
+
+namespace Arcane {
+
+	B8 IsValidMemoryAlignment(U64 alignment) {
+		return
+			alignment == 0 || 
+			alignment == 2 || 
+			alignment == 4 || 
+			alignment == 8 || 
+			alignment == 16; 
+	}
+
+	void FillMemory(void* pointer, U64 length, U8 byte) {
+		__builtin_memset(pointer, byte, length);
+	}
+
+	void ZeroMemory(void* source, U64 length) {
+		FillMemory(source, length, 0);
+	}
+
+	void CopyMemory(const void* source, void *destination, U64 length);
+	void MoveMemory(void* source, void *destination, U64 length);
+	
+	LinearAllocator::LinearAllocator() : mAddress(nullptr), mCapacity(0), mPointer(nullptr), mAllocatedBytes(0) { }
+
+	LinearAllocator::LinearAllocator(U64 length) : mAllocatedBytes(0) {
+		Result<void*> result = AllocateVirtual(length, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+		if (result.IsError()) {
+			// TODO: Report error
+			mAddress = nullptr;
+			mCapacity = 0;
+			mPointer = nullptr;
+			return;
+		}
+
+		mAddress = reinterpret_cast<U8*>(result.GetValue());
+		mCapacity = length;
+
+		mPointer = mAddress;
+	}
+
+	LinearAllocator::~LinearAllocator() {
+		Reset();
+		DeallocateVirtual(mAddress, mCapacity);
+	}
+
+	void LinearAllocator::Reset() {
+		ZeroMemory(mAddress, reinterpret_cast<U64>(mPointer) - reinterpret_cast<U64>(mAddress));
+		mPointer = mAddress;
+		mAllocatedBytes = 0;
+	}
+
+	Result<void*> LinearAllocator::Allocate(U64 length, U64 alignment) {
+		if (length == 0) return Result<void*>::Success(nullptr);
+		if (!IsValidMemoryAlignment(alignment)) return Result<void*>::Error("Alignment is not a valid memory alignment");
+
+		U8* newPointer = nullptr;
+		if (alignment != 0) newPointer = mPointer + (alignment - (reinterpret_cast<U64>(mPointer) % alignment));
+		else newPointer = mPointer;
+		if (newPointer + length >= mAddress + mCapacity) return Result<void*>::Error("Out of memory.");
+
+		mAllocatedBytes += length;
+
+		mPointer = newPointer + length;
+
+		return Result<void*>::Success(newPointer);
+	}
+
+}

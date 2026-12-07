@@ -1,4 +1,5 @@
 #include <Arcane/Tests/VirtualMemoryAllocation.hpp>
+#include <Arcane/Tests/LinearAllocator.hpp>
 #include <Arcane/Test.hpp>
 
 #include <csignal>
@@ -22,6 +23,7 @@ int main(void) {
 
 	Arcane::I32 failedTestCount = 0;
 	failedTestCount += Arcane::Tests::RunVirtualMemoryAllocationTests();
+	failedTestCount += Arcane::Tests::RunLinearAllocatorTests();
 
 	return (failedTestCount > 0) ? 1 : 0;
 }
