@@ -12,6 +12,7 @@ namespace Arcane::Tests {
 		TestGroup poolAllocatorTests{ "Pool Allocator" };
 
 		poolAllocatorTests.Begin();
+		AR_RUN_TEST(poolAllocatorTests, CreationWithInvalidLengthFails);
 		AR_RUN_TEST(poolAllocatorTests, NormalAllocationSucceeds);
 		AR_RUN_TEST(poolAllocatorTests, OutOfMemoryFails);
 		AR_RUN_TEST(poolAllocatorTests, BlocksAreReused);
@@ -26,6 +27,13 @@ namespace Arcane::Tests {
 		struct Vector {
 			F32 x, y;
 		};
+
+		Result<void> CreationWithInvalidLengthFails() {
+			Result<PoolAllocator> poolAllocatorCreateResult = PoolAllocator::Create(64, sizeof(U8), alignof(U8));
+			AR_EXPECT_ERROR(poolAllocatorCreateResult, ErrorCode::INVALID_ARGUMENT);
+
+			return Result<void>::Success();
+		}
 
 		Result<void> NormalAllocationSucceeds() {
 			Result<PoolAllocator> poolAllocatorCreateResult = PoolAllocator::Create(64, sizeof(Vector), alignof(Vector));

@@ -93,9 +93,12 @@ namespace Arcane {
 		return Result<void*>::Success(newPointer);
 	}
 
-	Result<PoolAllocator> PoolAllocator::Create(U64 count, U64 elementLength, U64 elementAlignment) {
+	Result<PoolAllocator> PoolAllocator::Create(U64 capacity, U64 elementLength, U64 elementAlignment) {
+		if (capacity == 0) return Result<PoolAllocator>::Error(ErrorCode::INVALID_ARGUMENT, "Allocator element capacity cannot be 0.");
+		if (elementLength < MINIMUM_ELEMENT_LENGTH) return Result<PoolAllocator>::Error(ErrorCode::INVALID_ARGUMENT, "Element length must be less than or equal to MINIMUM_ELEMENT_LENGTH.");
+
 		PoolAllocator allocator;
-		allocator.mCapacity = count * elementLength;
+		allocator.mCapacity = capacity * elementLength;
 
 		Result<void*> address = AllocateVirtual(allocator.mCapacity, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
 		if (address.IsError()) return Result<PoolAllocator>::Error(address.GetErrorCode(), address.GetErrorDescription());
@@ -107,7 +110,7 @@ namespace Arcane {
 
 		U8** currentAddress = allocator.mFreeList;
 
-		for (U64 i = 0; i < count; i++) {
+		for (U64 i = 0; i < capacity; i++) {
 			*currentAddress = reinterpret_cast<U8*>(
 					AlignAddress(
 						reinterpret_cast<U8*>(currentAddress) + allocator.mElementLength,

@@ -10,6 +10,7 @@ namespace Arcane::Tests {
 
 	namespace PoolAllocatorTests {
 
+		Result<void> CreationWithInvalidLengthFails();
 		Result<void> NormalAllocationSucceeds();
 		Result<void> OutOfMemoryFails();
 		Result<void> BlocksAreReused();
