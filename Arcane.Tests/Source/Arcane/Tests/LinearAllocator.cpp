@@ -13,6 +13,7 @@ namespace Arcane::Tests {
 		linearAllocatorTests.Begin();
 		AR_RUN_TEST(linearAllocatorTests, AllocationSucceeds);
 		AR_RUN_TEST(linearAllocatorTests, AllocationWithAlignmentSucceeds);
+		AR_RUN_TEST(linearAllocatorTests, AllocationWithInvalidAllocatorFails);
 		AR_RUN_TEST(linearAllocatorTests, OutOfMemoryFails);
 		AR_RUN_TEST(linearAllocatorTests, AllocatorResetSucceeds);
 		linearAllocatorTests.End();
@@ -27,12 +28,10 @@ namespace Arcane::Tests {
 			
 			for (U64 i = 0; i < 3; i++) {
 				Result<void*> allocationResult = allocator.Allocate(256, 0);	
-				if (allocationResult.IsError()) {
-					return Result<void>::Error(allocationResult.GetErrorDescription());
-				}
+				AR_EXPECT_SUCCESS(allocationResult);
 			}
 
-			if (allocator.GetAllocatedBytes() != 3 * 256) return Result<void>::Error("Allocated bytes is not correct.");	
+			AR_ASSERT(allocator.GetAllocatedBytes() == 3 * 256, ErrorCode::UNEXPECTED_RESULT, "Allocated bytes is not correct.")
 
 			return Result<void>::Success();
 		}
@@ -41,38 +40,51 @@ namespace Arcane::Tests {
 			Arcane::LinearAllocator allocator{ 1024 * 1024 };
 
 			Result<void*> paddingResult = allocator.Allocate(4, 0); 
-			if (paddingResult.IsError()) return Result<void>::Error(paddingResult.GetErrorDescription());
+			AR_EXPECT_SUCCESS(paddingResult);
 
 			Result<void*> allocationResult = allocator.Allocate(16, 16);
-			if (reinterpret_cast<U64>(allocationResult.GetValue()) % 16 != 0) return Result<void>::Error(allocationResult.GetErrorDescription());
+			AR_EXPECT_SUCCESS(allocationResult);
+			AR_ASSERT(
+					reinterpret_cast<U64>(allocationResult.GetValue()) % 16 == 0,
+					ErrorCode::UNEXPECTED_RESULT, "Allocation alignment is not correct.");
 
 			return Result<void>::Success();
+		}
+
+		Result<void> AllocationWithInvalidAllocatorFails() {
+			Arcane::LinearAllocator allocator{};
+
+			Result<void*> allocationResult = allocator.Allocate(256, 0);
+			AR_EXPECT_ERROR(allocationResult, ErrorCode::INVALID_OBJECT);
+
+			return Result<void>::Success();	
 		}
 
 		Result<void> OutOfMemoryFails() {
 			Arcane::LinearAllocator allocator{ 1024 * 1024 };
 
 			Result<void*> fillResult = allocator.Allocate(900 * 1024, 0);
-			if (fillResult.IsError()) return Result<void>::Error(fillResult.GetErrorDescription());
+			AR_EXPECT_SUCCESS(fillResult);
 
 			Result<void*> allocationResult = allocator.Allocate(200 * 1024, 0);
-			if (allocationResult.IsError()) return Result<void>::Success();
+			AR_EXPECT_ERROR(allocationResult, ErrorCode::OUT_OF_MEMORY);
 
-			return Result<void>::Error("");
+			return Result<void>::Success();
 		}
 
 		Result<void> AllocatorResetSucceeds() {
 			Arcane::LinearAllocator allocator{ 1024 * 1024 };
 
 			Result<void*> firstAllocationResult = allocator.Allocate(256, 16); 
-			if (firstAllocationResult.IsError()) return Result<void>::Error(firstAllocationResult.GetErrorDescription());
+			AR_EXPECT_SUCCESS(firstAllocationResult);
 
 			allocator.Reset();
-			if (allocator.GetAllocatedBytes() != 0) return Result<void>::Error("Allocator did not reset allocated bytes.");
+			AR_ASSERT(allocator.GetAllocatedBytes() == 0, ErrorCode::UNEXPECTED_RESULT, "Allocator did not reset allocated bytes.");
 
 			Result<void*> secondAllocationResult = allocator.Allocate(256, 16);
-			if (secondAllocationResult.IsError()) return Result<void>::Error(secondAllocationResult.GetErrorDescription());
-			if (firstAllocationResult.GetValue() != secondAllocationResult.GetValue()) return Result<void>::Error("Frist allocation pointer is not the same as second allocation pointer.");
+			AR_EXPECT_SUCCESS(secondAllocationResult);
+			AR_ASSERT(firstAllocationResult.GetValue() == secondAllocationResult.GetValue(),
+					ErrorCode::UNEXPECTED_RESULT, "First allocation pointer is not the same as second allocation pointer.");
 
 			return Result<void>::Success();
 		}

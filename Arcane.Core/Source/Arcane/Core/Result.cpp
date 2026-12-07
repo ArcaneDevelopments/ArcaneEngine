@@ -4,18 +4,18 @@ namespace Arcane {
 
 	Result<void> Result<void>::Success() {
 		Result<void> result;
-		result.mIsError = false;
+		result.mErrorCode = ErrorCode::NO_ERROR;
 
 		return result;
 	}
 
-	Result<void> Result<void>::Error(const C8* description) {
+	Result<void> Result<void>::Error(ErrorCode code, const C8* description) {
 		U64 length = 0;
 		for (length = 0; description[length] != 0; length++);
 		if (length > MAX_ERROR_DESCRIPTION_LENGTH) length = MAX_ERROR_DESCRIPTION_LENGTH;
 
 		Result<void> result;
-		result.mIsError = true;
+		result.mErrorCode = code;
 		for (U64 i = 0; i < length; i++) result.ErrorDescription[i] = description[i];	
 		result.ErrorDescription[length] = 0;
 

@@ -12,6 +12,7 @@ namespace Arcane::Tests {
 
 		Result<void> AllocationSucceeds();
 		Result<void> AllocationWithAlignmentSucceeds();
+		Result<void> AllocationWithInvalidAllocatorFails();
 		Result<void> OutOfMemoryFails();
 		Result<void> AllocatorResetSucceeds();
 

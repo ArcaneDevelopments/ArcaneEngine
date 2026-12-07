@@ -72,7 +72,7 @@ namespace Arcane {
 	class LinearAllocator : public IAllocator {
 	public:
 		/**
-		 *
+		 * Creates an empty allocator with no backing memory.
 		 */
 		LinearAllocator();
 		LinearAllocator(U64 length);

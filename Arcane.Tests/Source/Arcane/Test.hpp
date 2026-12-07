@@ -5,6 +5,24 @@
 #include <Arcane/Core/Result.hpp>
 
 #define AR_RUN_TEST(group, func) (::Arcane::Test{ (group), #func, (func) }).Run();
+#define AR_ASSERT(expr, error, desc) \
+	if (!(expr)) { \
+		return Result<void>::Error((error), (desc)); \
+	}
+
+#define AR_EXPECT_SUCCESS(result) \
+	if ((result).IsError()) { \
+		return Result<void>::Error((result).GetErrorCode(), (result).GetErrorDescription()); \
+	} 
+
+#define AR_EXPECT_ERROR(result, expected) \
+	if ((result).IsError()) { \
+		if ((result).GetErrorCode() != (expected)) { \
+			return ::Arcane::Result<void>::Error((result).GetErrorCode(), (result).GetErrorDescription()); \
+		} \
+	} else { \
+		return ::Arcane::Result<void>::Error(::Arcane::ErrorCode::UNEXPECTED_RESULT, ""); \
+	}
 
 namespace Arcane {
 

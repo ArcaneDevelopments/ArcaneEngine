@@ -29,70 +29,55 @@ namespace Arcane::Tests {
 
 		Result<void> VirtualAllocationAndDeallocationSucceeds() {
 			const U64 pageSize = GetPageSize();
-			if (pageSize == 0) return Result<void>::Error("Page size is 0.");
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.");
 
 			Result<void*> allocateResult = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
-			if (allocateResult.IsError()) {
-				return Result<void>::Error(allocateResult.GetErrorDescription());
-			}
+			AR_EXPECT_SUCCESS(allocateResult);
 
 			Result<void> deallocateResult = DeallocateVirtual(allocateResult.GetValue(), AllocationPageCount * pageSize);	
-			if (deallocateResult.IsError()) {
-				return Result<void>::Error(deallocateResult.GetErrorDescription());
-			}
+			AR_EXPECT_SUCCESS(deallocateResult);
 
 			return Result<void>::Success();
 		}
 
 		Result<void> AllocationWithInvalidLengthFails() {
 			Result<void*> result = AllocateVirtual(0, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
-			if (result.IsError()) {
-				return Result<void>::Success();
-			}
+			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
 
-			return Result<void>::Error("");
+			return Result<void>::Success();
 		}
 
 		Result<void> AllocationWithInvalidAccessFails() {
 			const U64 pageSize = GetPageSize();
-			if (pageSize == 0) return Result<void>::Error("Page size is 0.");
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
 
 			Result<void*> result = AllocateVirtual(AllocationPageCount * pageSize, 0);
-			if (result.IsError()) {
-				return Result<void>::Success();
-			}
+			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
 
-
-			return Result<void>::Error("");
+			return Result<void>::Success();
 		}
 
 		Result<void> DeallocationWithInvalidPointerFails() {
 			const U64 pageSize = GetPageSize();
-			if (pageSize == 0) return Result<void>::Error("Page size is 0.");
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
 
 			Result<void> result = DeallocateVirtual(nullptr, AllocationPageCount * pageSize);
-			if (result.IsError()) {
-				return Result<void>::Success();
-			}
+			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
 
-			return Result<void>::Error("");
+			return Result<void>::Success();
 		}
 
 		Result<void> DeallocationWithInvalidLengthFails() {
 			const U64 pageSize = GetPageSize();
-			if (pageSize == 0) return Result<void>::Error("Page size is 0.");
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
 
 			Result<void*> pages = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
-			if (pages.IsError()) {
-				return Result<void>::Error(pages.GetErrorDescription());
-			}
+			AR_EXPECT_SUCCESS(pages);
 
 			Result<void> result = DeallocateVirtual(pages.GetValue(), 0);
-			if (result.IsError()) {
-				return Result<void>::Success();
-			}
+			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
 
-			return Result<void>::Error("");
+			return Result<void>::Success();
 		}
 
 	}
