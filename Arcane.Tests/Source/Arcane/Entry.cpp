@@ -4,15 +4,24 @@
 #include <csignal>
 #include <signal.h>
 
+namespace Arcane::Tests {
+
+	void SetupSignalHandlers() {
+		signal(SIGILL, Arcane::SignalHandler);
+		signal(SIGTRAP, Arcane::SignalHandler);
+		signal(SIGBUS, Arcane::SignalHandler);
+		signal(SIGSEGV, Arcane::SignalHandler);
+		signal(SIGSTKFLT, Arcane::SignalHandler);
+		signal(SIGSYS, Arcane::SignalHandler);
+	}
+
+}
+
 int main(void) {
-	signal(SIGILL, Arcane::SignalHandler);
-	signal(SIGTRAP, Arcane::SignalHandler);
-	signal(SIGBUS, Arcane::SignalHandler);
-	signal(SIGSEGV, Arcane::SignalHandler);
-	signal(SIGSTKFLT, Arcane::SignalHandler);
-	signal(SIGSYS, Arcane::SignalHandler);
+	Arcane::Tests::SetupSignalHandlers();
 
-	Arcane::Tests::RunVirtualMemoryAllocationTests();
+	Arcane::I32 failedTestCount = 0;
+	failedTestCount += Arcane::Tests::RunVirtualMemoryAllocationTests();
 
-	return 0;
+	return (failedTestCount > 0) ? 1 : 0;
 }

@@ -9,34 +9,36 @@ namespace Arcane::Tests {
 
 	constexpr static U64 AllocationPageCount = 4;
 
-	void RunVirtualMemoryAllocationTests() {
+	I32 RunVirtualMemoryAllocationTests() {
 		using namespace VirtualMemoryAllocation;
 
 		TestGroup virtualMemoryAllocationTests{ "Virtual Memory Allocation" };
 
 		virtualMemoryAllocationTests.Begin();
-		AR_RUN_TEST(virtualMemoryAllocationTests, AllocateAndDeallocateVirtual);
-		AR_RUN_TEST(virtualMemoryAllocationTests, AllocationWithInvalidAccessFails);
+		AR_RUN_TEST(virtualMemoryAllocationTests, VirtualAllocationAndDeallocationSucceeds);
+		AR_RUN_TEST(virtualMemoryAllocationTests, AllocationWithInvalidLengthFails);
 		AR_RUN_TEST(virtualMemoryAllocationTests, AllocationWithInvalidAccessFails);
 		AR_RUN_TEST(virtualMemoryAllocationTests, DeallocationWithInvalidPointerFails);
 		AR_RUN_TEST(virtualMemoryAllocationTests, DeallocationWithInvalidLengthFails);
 		virtualMemoryAllocationTests.End();
+
+		return virtualMemoryAllocationTests.FailedTests;
 	}
 
 	namespace VirtualMemoryAllocation {
 
-		Result<void> AllocateAndDeallocateVirtual() {
+		Result<void> VirtualAllocationAndDeallocationSucceeds() {
 			const U64 pageSize = GetPageSize();
 			if (pageSize == 0) return Result<void>::Error("Page size is 0.");
 
-			Result<void*> pages = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
-			if (pages.IsError()) {
-				return Result<void>::Error(pages.GetErrorDescription());
+			Result<void*> allocateResult = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
+			if (allocateResult.IsError()) {
+				return Result<void>::Error(allocateResult.GetErrorDescription());
 			}
 
-			Result<void> deallocate_result = DeallocateVirtual(pages.GetValue(), AllocationPageCount * pageSize);	
-			if (deallocate_result.IsError()) {
-				return Result<void>::Error(deallocate_result.GetErrorDescription());
+			Result<void> deallocateResult = DeallocateVirtual(allocateResult.GetValue(), AllocationPageCount * pageSize);	
+			if (deallocateResult.IsError()) {
+				return Result<void>::Error(deallocateResult.GetErrorDescription());
 			}
 
 			return Result<void>::Success();
