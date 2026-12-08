@@ -5,6 +5,10 @@
 
 #include <cstdio>
 
+#define OUTPUT_COLOR_YELLOW(str) "\033[33m" str "\033[0m"
+#define OUTPUT_COLOR_GREEN(str) "\033[32m" str "\033[0m"
+#define OUTPUT_COLOR_RED(str) "\033[31m" str "\033[0m"
+
 namespace Arcane {
 
 	std::jmp_buf RestorePoint; 
@@ -25,11 +29,11 @@ namespace Arcane {
 	}
 
 	void TestGroup::Begin() {
-		std::printf("TEST GROUP: %s\n", Name);
+		std::printf(OUTPUT_COLOR_YELLOW("TEST GROUP") ": %s\n", Name);
 	}
 
 	void TestGroup::End() {
-		std::printf("TEST GROUP RESULTS: %u/%u tests passed.\n", PassedTests, TestCount);
+		std::printf(OUTPUT_COLOR_YELLOW("TEST GROUP RESULTS") ": %u/%u tests passed.\n", PassedTests, TestCount);
 	}
 
 	Test::Test() { }
@@ -54,25 +58,25 @@ namespace Arcane {
 			Result<void> result = mFunction();
 
 			if (result.IsError()) {
-				std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m: %s.\n\t%s\n", mName, result.GetErrorDescription());
+				std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ": %s.\n\t%s\n", mName, result.GetErrorDescription());
 				mGroup->FailedTests += 1;
 				return false;
 			}
 
 			mGroup->PassedTests += 1;
-			std::fprintf(stdout, "* TEST \033[32mPASSED\033[0m: %s.\n", mName);
+			std::fprintf(stdout, "* TEST " OUTPUT_COLOR_GREEN("PASSED") ": %s.\n", mName);
 
 			return true;
 		} else {
 			mGroup->FailedTests += 1;
 			switch (faultCode) {
-				case SIGILL: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m: %s -> SIGNAL: ILLEGAL INSTRUCTION!\n", mName); } break;
-				case SIGTRAP: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: BREAKPOINT!\n", mName); } break;
-				case SIGBUS: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: BUS ERROR!\n", mName); } break;
-				case SIGSEGV: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: SEGMENTATION FAULT!\n", mName); } break;
-				case SIGSTKFLT: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: STACK FAULT!\n", mName); } break;
-				case SIGSYS: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> SIGNAL: BAD SYSTEM CALL!\n", mName); } break;
-				default: { std::fprintf(stderr, "* TEST \033[31mFAILED\033[0m:  %s -> UNKOWN SIGNAL: %d!\n", mName, faultCode); } break;
+				case SIGILL: { std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ": %s -> SIGNAL: ILLEGAL INSTRUCTION!\n", mName); } break;
+				case SIGTRAP: { std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ":  %s -> SIGNAL: BREAKPOINT!\n", mName); } break;
+				case SIGBUS: { std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ":  %s -> SIGNAL: BUS ERROR!\n", mName); } break;
+				case SIGSEGV: { std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ":  %s -> SIGNAL: SEGMENTATION FAULT!\n", mName); } break;
+				case SIGSTKFLT: { std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ":  %s -> SIGNAL: STACK FAULT!\n", mName); } break;
+				case SIGSYS: { std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ":  %s -> SIGNAL: BAD SYSTEM CALL!\n", mName); } break;
+				default: { std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ":  %s -> UNKOWN SIGNAL: %d!\n", mName, faultCode); } break;
 			}
 			return false;
 		}
