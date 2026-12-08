@@ -7,8 +7,7 @@ project "Arcane.Tests"
 
 	targetdir "./Binaries/Output/%{cfg.buildcfg}/"
 	objdir "./Binaries/Intermediate/%{cfg.buildcfg}/"
-
-	stl "None"
+	
 	warnings "Extra"
 
 	files {

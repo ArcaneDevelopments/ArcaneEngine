@@ -2,6 +2,7 @@
 
 #include <csetjmp>
 #include <signal.h>
+#include <chrono>
 
 #include <cstdio>
 
@@ -55,16 +56,23 @@ namespace Arcane {
 	B8 Test::Run() {
 		int faultCode = setjmp(RestorePoint);
 		if (faultCode == 0) {
+			std::chrono::time_point<std::chrono::high_resolution_clock> begin =
+				std::chrono::high_resolution_clock::now();
 			Result<void> result = mFunction();
+			std::chrono::time_point<std::chrono::high_resolution_clock> end =
+				std::chrono::high_resolution_clock::now();
+
+			std::chrono::nanoseconds duration_ns = end - begin;
+			F32 duration = static_cast<F32>(duration_ns.count()) / 1000000.0f;
 
 			if (result.IsError()) {
-				std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ": %s.\n\t%s\n", mName, result.GetErrorDescription());
+				std::fprintf(stderr, "* TEST " OUTPUT_COLOR_RED("FAILED") ": %s (%.4fms)\n\t%s\n", mName, duration, result.GetErrorDescription());
 				mGroup->FailedTests += 1;
 				return false;
 			}
 
 			mGroup->PassedTests += 1;
-			std::fprintf(stdout, "* TEST " OUTPUT_COLOR_GREEN("PASSED") ": %s.\n", mName);
+			std::fprintf(stdout, "* TEST " OUTPUT_COLOR_GREEN("PASSED") ": %s (%.4fms)\n", mName, duration);
 
 			return true;
 		} else {
