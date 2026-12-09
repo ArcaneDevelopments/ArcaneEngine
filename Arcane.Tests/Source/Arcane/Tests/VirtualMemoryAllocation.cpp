@@ -31,7 +31,7 @@ namespace Arcane::Tests {
 			const U64 pageSize = GetPageSize();
 			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.");
 
-			Result<void*> allocateResult = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
+			Result<U8*> allocateResult = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
 			AR_EXPECT_SUCCESS(allocateResult);
 
 			Result<void> deallocateResult = DeallocateVirtual(allocateResult.GetValue(), AllocationPageCount * pageSize);	
@@ -41,7 +41,7 @@ namespace Arcane::Tests {
 		}
 
 		Result<void> AllocationWithInvalidLengthFails() {
-			Result<void*> result = AllocateVirtual(0, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+			Result<U8*> result = AllocateVirtual(0, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
 			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
 
 			return Result<void>::Success();
@@ -51,7 +51,7 @@ namespace Arcane::Tests {
 			const U64 pageSize = GetPageSize();
 			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
 
-			Result<void*> result = AllocateVirtual(AllocationPageCount * pageSize, 0);
+			Result<U8*> result = AllocateVirtual(AllocationPageCount * pageSize, 0);
 			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
 
 			return Result<void>::Success();
@@ -71,7 +71,7 @@ namespace Arcane::Tests {
 			const U64 pageSize = GetPageSize();
 			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
 
-			Result<void*> pages = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
+			Result<U8*> pages = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
 			AR_EXPECT_SUCCESS(pages);
 
 			Result<void> result = DeallocateVirtual(pages.GetValue(), 0);

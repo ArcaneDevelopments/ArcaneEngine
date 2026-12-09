@@ -30,7 +30,7 @@ namespace Arcane::Tests {
 			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 			
 			for (U64 i = 0; i < 3; i++) {
-				Result<void*> allocationResult = allocator.Allocate(256, 0);	
+				Result<U8*> allocationResult = allocator.Allocate(256, 0);	
 				AR_EXPECT_SUCCESS(allocationResult);
 			}
 
@@ -45,10 +45,10 @@ namespace Arcane::Tests {
 
 			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<void*> paddingResult = allocator.Allocate(4, 0); 
+			Result<U8*> paddingResult = allocator.Allocate(4, 0); 
 			AR_EXPECT_SUCCESS(paddingResult);
 
-			Result<void*> allocationResult = allocator.Allocate(16, 16);
+			Result<U8*> allocationResult = allocator.Allocate(16, 16);
 			AR_EXPECT_SUCCESS(allocationResult);
 			AR_ASSERT(
 					reinterpret_cast<U64>(allocationResult.GetValue()) % 16 == 0,
@@ -60,7 +60,7 @@ namespace Arcane::Tests {
 		Result<void> AllocationWithInvalidAllocatorFails() {
 			LinearAllocator allocator{};
 
-			Result<void*> allocationResult = allocator.Allocate(256, 0);
+			Result<U8*> allocationResult = allocator.Allocate(256, 0);
 			AR_EXPECT_ERROR(allocationResult, ErrorCode::INVALID_OBJECT);
 
 			return Result<void>::Success();	
@@ -72,10 +72,10 @@ namespace Arcane::Tests {
 
 			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<void*> fillResult = allocator.Allocate(900 * 1024, 0);
+			Result<U8*> fillResult = allocator.Allocate(900 * 1024, 0);
 			AR_EXPECT_SUCCESS(fillResult);
 
-			Result<void*> allocationResult = allocator.Allocate(200 * 1024, 0);
+			Result<U8*> allocationResult = allocator.Allocate(200 * 1024, 0);
 			AR_EXPECT_ERROR(allocationResult, ErrorCode::OUT_OF_MEMORY);
 
 			return Result<void>::Success();
@@ -87,13 +87,13 @@ namespace Arcane::Tests {
 
 			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<void*> firstAllocationResult = allocator.Allocate(256, 16); 
+			Result<U8*> firstAllocationResult = allocator.Allocate(256, 16); 
 			AR_EXPECT_SUCCESS(firstAllocationResult);
 
 			allocator.Reset();
 			AR_ASSERT(allocator.GetAllocatedBytes() == 0, ErrorCode::UNEXPECTED_RESULT, "Allocator did not reset allocated bytes.");
 
-			Result<void*> secondAllocationResult = allocator.Allocate(256, 16);
+			Result<U8*> secondAllocationResult = allocator.Allocate(256, 16);
 			AR_EXPECT_SUCCESS(secondAllocationResult);
 			AR_ASSERT(firstAllocationResult.GetValue() == secondAllocationResult.GetValue(),
 					ErrorCode::UNEXPECTED_RESULT, "First allocation pointer is not the same as second allocation pointer.");

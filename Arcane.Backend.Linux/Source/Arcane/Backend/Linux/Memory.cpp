@@ -13,9 +13,9 @@ namespace Arcane {
 		return static_cast<U64>(sysconf(_SC_PAGESIZE));
 	}
 
-	Result<void*> AllocateVirtual(U64 length, MemoryAccessFlags accessFlags) {
-		if (length == 0) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested length is 0.");
-		if (accessFlags == 0) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested memory access is 0.");
+	Result<U8*> AllocateVirtual(U64 length, MemoryAccessFlags accessFlags) {
+		if (length == 0) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested length is 0.");
+		if (accessFlags == 0) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested memory access is 0.");
 
 		const U64 pageSize = GetPageSize();
 		
@@ -26,16 +26,22 @@ namespace Arcane {
 		if (accessFlags & MEMORY_ACCESS_WRITE) protectionFlags |= PROT_WRITE;
 		if (accessFlags & MEMORY_ACCESS_EXECUTE) protectionFlags |= PROT_EXEC;
 
-		void* pointer = mmap(nullptr, actualLength, protectionFlags, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+		U8* pointer = reinterpret_cast<U8*>(
+				mmap(
+					nullptr,
+					actualLength,
+					protectionFlags,
+					MAP_PRIVATE | MAP_ANONYMOUS,
+					-1, 0));
 		if (pointer == MAP_FAILED) {
-			if (errno == ENOMEM) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
-			return Result<void*>::Error(ErrorCode::SYSTEM_ERROR, "An unknown internal system error occurred.");
+			if (errno == ENOMEM) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
+			return Result<U8*>::Error(ErrorCode::SYSTEM_ERROR, "An unknown internal system error occurred.");
 		}
 
-		return Result<void*>::Success(pointer);
+		return Result<U8*>::Success(pointer);
 	}
 
-	Result<void> DeallocateVirtual(void* pointer, U64 length) {
+	Result<void> DeallocateVirtual(U8* pointer, U64 length) {
 		if (pointer == nullptr) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Region pointer is invalid.");
 		if (length == 0) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Region length is 0.");
 

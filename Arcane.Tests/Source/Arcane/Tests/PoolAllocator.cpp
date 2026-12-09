@@ -3,8 +3,6 @@
 #include <Arcane/Test.hpp>
 #include <Arcane/System/Memory.hpp>
 
-#include <cstdio>
-
 namespace Arcane::Tests {
 
 	I32 RunPoolAllocatorTests() {
@@ -44,7 +42,7 @@ namespace Arcane::Tests {
 			Vector* vectors[64];
 
 			for (U64 i = 0; i < 64; i++) {
-				Result<void*> allocateResult = allocator.Allocate();
+				Result<U8*> allocateResult = allocator.Allocate();
 				AR_EXPECT_SUCCESS(allocateResult);
 
 				vectors[i] = reinterpret_cast<Vector*>(allocateResult.GetValue());
@@ -69,7 +67,7 @@ namespace Arcane::Tests {
 				AR_EXPECT_SUCCESS(allocator.Allocate());
 			}
 
-			Result<void*> outOfMemoryResult = allocator.Allocate();
+			Result<U8*> outOfMemoryResult = allocator.Allocate();
 			AR_EXPECT_ERROR(outOfMemoryResult, ErrorCode::OUT_OF_MEMORY);
 
 			return Result<void>::Success();
@@ -81,11 +79,11 @@ namespace Arcane::Tests {
 
 			PoolAllocator allocator = Move(poolAllocatorCreateResult.GetValue());
 
-			void* reusedBlock = nullptr;
+			U8* reusedBlock = nullptr;
 
 			for (U64 i = 0; i < 64; i++) {
 				if (i == 11) {
-					Result<void*> allocationResult = allocator.Allocate();
+					Result<U8*> allocationResult = allocator.Allocate();
 					AR_EXPECT_SUCCESS(allocationResult);
 
 					reusedBlock = allocationResult.GetValue();
@@ -95,7 +93,7 @@ namespace Arcane::Tests {
 			}
 
 			allocator.Deallocate(reusedBlock);
-			Result<void*> reusedAllocationResult = allocator.Allocate();
+			Result<U8*> reusedAllocationResult = allocator.Allocate();
 			AR_EXPECT_SUCCESS(reusedAllocationResult);
 
 			AR_ASSERT(reusedAllocationResult.GetValue() == reusedBlock, ErrorCode::UNEXPECTED_RESULT, "Newly allocated block is not the same as deallocated block.");
@@ -114,7 +112,7 @@ namespace Arcane::Tests {
 			}
 
 			const U64 allocatedBytesBefore = allocator.GetAllocatedBytes();
-			allocator.Deallocate(reinterpret_cast<void*>(0xFFFFFFFFFFFFFFFF));
+			allocator.Deallocate(reinterpret_cast<U8*>(0xFFFFFFFFFFFFFFFF));
 			const U64 allocatedBytesAfter = allocator.GetAllocatedBytes();
 
 			AR_ASSERT(allocatedBytesAfter == allocatedBytesBefore, ErrorCode::UNEXPECTED_RESULT, "");

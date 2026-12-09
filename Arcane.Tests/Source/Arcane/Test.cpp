@@ -34,7 +34,7 @@ namespace Arcane {
 	}
 
 	void TestGroup::End() {
-		std::printf(OUTPUT_COLOR_YELLOW("TEST GROUP RESULTS") ": %u/%u tests passed.\n", PassedTests, TestCount);
+		std::printf(OUTPUT_COLOR_YELLOW("TEST GROUP RESULTS") ": %u/%u tests passed.\n\n", PassedTests, TestCount);
 	}
 
 	Test::Test() { }

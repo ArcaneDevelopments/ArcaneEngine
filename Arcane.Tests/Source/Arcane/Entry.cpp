@@ -1,6 +1,7 @@
 #include <Arcane/Tests/VirtualMemoryAllocation.hpp>
 #include <Arcane/Tests/LinearAllocator.hpp>
 #include <Arcane/Tests/PoolAllocator.hpp>
+#include <Arcane/Tests/StackAllocator.hpp>
 #include <Arcane/Tests/MemoryUtils.hpp>
 #include <Arcane/Test.hpp>
 
@@ -27,6 +28,7 @@ int main(void) {
 	failedTestCount += Arcane::Tests::RunVirtualMemoryAllocationTests();
 	failedTestCount += Arcane::Tests::RunLinearAllocatorTests();
 	failedTestCount += Arcane::Tests::RunPoolAllocatorTests();
+	failedTestCount += Arcane::Tests::RunStackAllocatorTests();
 	failedTestCount += Arcane::Tests::RunMemoryUtilTests();
 
 	return (failedTestCount > 0) ? 1 : 0;

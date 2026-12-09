@@ -12,60 +12,46 @@ namespace Arcane {
 			alignment == 16; 
 	}
 
-	void* AlignAddress(void* address, U64 alignment) {
+	U8* AlignAddress(U8* address, U64 alignment) {
 		if (alignment == 0) return address;
 		if (reinterpret_cast<U64>(address) % alignment == 0) return address;
 		
-		return reinterpret_cast<void*>(
-				reinterpret_cast<U64>(address) + (alignment - (reinterpret_cast<U64>(address) % alignment)));
+		return address + alignment - (reinterpret_cast<U64>(address) % alignment);
 	}
 
-	void FillMemory(void* pointer, U64 length, U8 byte) {
+	void FillMemory(U8* pointer, U64 length, U8 byte) {
 		__builtin_memset(pointer, byte, length);
 	}
 
-	void ZeroMemory(void* source, U64 length) {
+	void ZeroMemory(U8* source, U64 length) {
 		FillMemory(source, length, 0);
 	}
 
-	void CopyMemory(const void* source, void *destination, U64 length);
-	void MoveMemory(void* source, void *destination, U64 length);
+	void CopyMemory(const U8* source, U8 *destination, U64 length);
+	void MoveMemory(U8* source, U8 *destination, U64 length);
 	
-	LinearAllocator::LinearAllocator() : mAddress(nullptr), mCapacity(0), mPointer(nullptr), mAllocatedBytes(0) { }
 
 	Result<LinearAllocator> LinearAllocator::Create(U64 length) {
 		LinearAllocator allocator{};
 
-		Result<void*> result = AllocateVirtual(length, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+		Result<U8*> result = AllocateVirtual(length, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
 		if (result.IsError()) { return Result<LinearAllocator>::Error(result.GetErrorCode(), result.GetErrorDescription()); }
 
-		allocator.mAddress = reinterpret_cast<U8*>(result.GetValue());
+		allocator.mAddress = result.GetValue();
 		allocator.mCapacity = length;
 		allocator.mPointer = allocator.mAddress;
-		allocator.mAllocatedBytes = 0;
 
 		return Result<LinearAllocator>::Success(allocator);
 	}
 
-	LinearAllocator::LinearAllocator(LinearAllocator&& move) : mAddress(move.mAddress), mCapacity(move.mCapacity), mPointer(move.mPointer), mAllocatedBytes(move.mAllocatedBytes) {
+	LinearAllocator::LinearAllocator()
+		: mAddress(nullptr), mCapacity(0), mPointer(nullptr) { }
+
+	LinearAllocator::LinearAllocator(LinearAllocator&& move)
+		: mAddress(move.mAddress), mCapacity(move.mCapacity), mPointer(move.mPointer) {
 		move.mAddress = nullptr;	
 		move.mCapacity = 0;
 		move.mPointer = nullptr;
-		move.mAllocatedBytes = 0;
-	}
-
-	LinearAllocator& LinearAllocator::operator=(LinearAllocator&& move) {
-		mAddress = move.mAddress;
-		mCapacity = move.mCapacity;
-		mPointer = move.mPointer;
-		mAllocatedBytes = move.mAllocatedBytes;
-
-		move.mAddress = nullptr;	
-		move.mCapacity = 0;
-		move.mPointer = nullptr;
-		move.mAllocatedBytes = 0;
-
-		return *this;
 	}
 
 	LinearAllocator::~LinearAllocator() {
@@ -76,34 +62,33 @@ namespace Arcane {
 	void LinearAllocator::Reset() {
 		ZeroMemory(mAddress, reinterpret_cast<U64>(mPointer) - reinterpret_cast<U64>(mAddress));
 		mPointer = mAddress;
-		mAllocatedBytes = 0;
 	}
 
-	Result<void*> LinearAllocator::Allocate(U64 length, U64 alignment) {
-		if (mAddress == nullptr) return Result<void*>::Error(ErrorCode::INVALID_OBJECT, "Allocator is not initialized.");
-		if (length == 0) return Result<void*>::Success(nullptr);
-		if (!IsValidMemoryAlignment(alignment)) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment is not a valid memory alignment");
+	Result<U8*> LinearAllocator::Allocate(U64 length, U64 alignment) {
+		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "Allocator is not initialized.");
+		if (length == 0) return Result<U8*>::Success(nullptr);
+		if (!IsValidMemoryAlignment(alignment)) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment is not a valid memory alignment");
 
-		U8* newPointer = reinterpret_cast<U8*>(AlignAddress(mPointer, alignment));
-		if (newPointer + length > mAddress + mCapacity) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
+		U8* newPointer = AlignAddress(mPointer, alignment);
+		if (newPointer + length > mAddress + mCapacity) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
 
-		mAllocatedBytes += length;
 		mPointer = newPointer + length;
 
-		return Result<void*>::Success(newPointer);
+		return Result<U8*>::Success(newPointer);
 	}
 
 	Result<PoolAllocator> PoolAllocator::Create(U64 capacity, U64 elementLength, U64 elementAlignment) {
 		if (capacity == 0) return Result<PoolAllocator>::Error(ErrorCode::INVALID_ARGUMENT, "Allocator element capacity cannot be 0.");
 		if (elementLength < MINIMUM_ELEMENT_LENGTH) return Result<PoolAllocator>::Error(ErrorCode::INVALID_ARGUMENT, "Element length must be less than or equal to MINIMUM_ELEMENT_LENGTH.");
+		if (!IsValidMemoryAlignment(elementAlignment)) return Result<PoolAllocator>::Error(ErrorCode::INVALID_ARGUMENT, "Element alignment must be a valid memory alignment.");
 
 		PoolAllocator allocator;
 		allocator.mCapacity = capacity * elementLength;
 
-		Result<void*> address = AllocateVirtual(allocator.mCapacity, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+		Result<U8*> address = AllocateVirtual(allocator.mCapacity, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
 		if (address.IsError()) return Result<PoolAllocator>::Error(address.GetErrorCode(), address.GetErrorDescription());
 
-		allocator.mAddress = reinterpret_cast<U8*>(address.GetValue());
+		allocator.mAddress = address.GetValue();
 		allocator.mFreeList = reinterpret_cast<U8**>(allocator.mAddress);
 		allocator.mElementLength = elementLength;
 		allocator.mElementAlignment = elementAlignment;
@@ -111,10 +96,9 @@ namespace Arcane {
 		U8** currentAddress = allocator.mFreeList;
 
 		for (U64 i = 0; i < capacity; i++) {
-			*currentAddress = reinterpret_cast<U8*>(
-					AlignAddress(
+			*currentAddress = AlignAddress(
 						reinterpret_cast<U8*>(currentAddress) + allocator.mElementLength,
-						allocator.mElementAlignment));
+						allocator.mElementAlignment);
 			currentAddress = reinterpret_cast<U8**>(*currentAddress);
 		}
 
@@ -133,41 +117,25 @@ namespace Arcane {
 		move.mElementAlignment = 0;
 	}
 
-	PoolAllocator& PoolAllocator::operator=(PoolAllocator&& move) {
-		mAddress = move.mAddress;
-		mFreeList = move.mFreeList;
-		mCapacity = move.mCapacity;
-		mElementLength = move.mElementLength;
-		mElementAlignment = move.mElementAlignment;
-
-		move.mAddress = nullptr;
-		move.mFreeList = nullptr;
-		move.mCapacity = 0;
-		move.mElementLength = 0;
-		move.mElementAlignment = 0;
-
-		return *this;
-	}
-
 	PoolAllocator::~PoolAllocator() {
 		DeallocateVirtual(mAddress, mCapacity);
 	}
 
-	Result<void*> PoolAllocator::Allocate(U64 length, U64 alignment) {
-		if (mAddress == nullptr) return Result<void*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
-		if (length != mElementLength) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested length is not the same as element length.");
-		if (alignment != mElementAlignment) return Result<void*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested alignment is not the same as element alignment.");
-		if (*mFreeList == nullptr) return Result<void*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
+	Result<U8*> PoolAllocator::Allocate(U64 length, U64 alignment) {
+		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (length != mElementLength) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested length is not the same as element length.");
+		if (alignment != mElementAlignment) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested alignment is not the same as element alignment.");
+		if (*mFreeList == nullptr) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
 
 		U8* block = reinterpret_cast<U8*>(mFreeList);
 		mFreeList = reinterpret_cast<U8**>(*mFreeList);	
 
 		mAllocatedBytes += length;
 
-		return Result<void*>::Success(block);
+		return Result<U8*>::Success(block);
 	}
 
-	void PoolAllocator::Deallocate(void* pointer) {
+	void PoolAllocator::Deallocate(U8* pointer) {
 		if (mAddress == nullptr) return;
 		if (mAddress > pointer || pointer >= mAddress + mCapacity) return;
 
@@ -176,6 +144,59 @@ namespace Arcane {
 		*reinterpret_cast<U8**>(pointer) = freeList;
 
 		mAllocatedBytes -= mElementLength;
+	}
+
+	Result<StackAllocator> StackAllocator::Create(U64 length) {
+		if (length == 0) return Result<StackAllocator>::Error(ErrorCode::INVALID_ARGUMENT, "Length must be greater 0.");
+
+		StackAllocator allocator{};
+		allocator.mCapacity = length;
+
+		Result<U8*> allocateResult = AllocateVirtual(length, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+		if (allocateResult.IsError()) return Result<StackAllocator>::Error(allocateResult.GetErrorCode(), allocateResult.GetErrorDescription());
+
+		allocator.mAddress = allocateResult.GetValue();
+		allocator.mMarker = allocator.mAddress;
+
+		return Result<StackAllocator>::Success(allocator);
+	}
+
+	StackAllocator::StackAllocator()
+		: mAddress(nullptr), mCapacity(0), mMarker(nullptr) {
+		
+	}
+	StackAllocator::StackAllocator(StackAllocator&& move)
+		: mAddress(move.mAddress), mCapacity(move.mCapacity), mMarker(move.mMarker) {
+		
+		move.mAddress = nullptr;
+		move.mCapacity = 0;
+		move.mMarker = nullptr;
+	}
+
+	StackAllocator::~StackAllocator() {
+		DeallocateVirtual(mAddress, mCapacity);
+	}
+
+	Result<U8*> StackAllocator::Allocate(U64 length, U64 alignment) {
+		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (length == 0) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Length must be greater than 0.");
+		if (!IsValidMemoryAlignment(alignment)) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment must be a valid memory alignment.");
+		if (AlignAddress(mMarker, alignment) + length > mAddress + mCapacity) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "This allocator does not have enough memory to allocate the given memory block.");
+
+		U8* current = mMarker;
+
+		return Result<U8*>::Success(current);
+	}
+	
+	Result<void> StackAllocator::RollBack(Marker marker) {
+		if (mAddress == nullptr) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (marker > mMarker) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Marker is out of bounds for this allocator.");
+		if (marker < mAddress) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Marker is out of bounds for this allocator.");
+
+		ZeroMemory(marker, mMarker - marker);
+		mMarker = marker;
+
+		return Result<void>::Success();
 	}
 
 }

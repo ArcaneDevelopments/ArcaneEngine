@@ -33,6 +33,10 @@
 #	endif
 #endif
 
+#if defined(AR_PLATFORM_COMPILER_GNU)
+#	define AR_UNUSED __attribute__((unused))
+#endif
+
 namespace Arcane {
 
 #if defined(AR_PLATFORM_COMPILER_GNU)
