@@ -151,10 +151,12 @@ namespace Arcane::Tests {
 			SharedPtr<Player>& playerA = playerCreateResult.GetValue();
 
 			const U64 allocatedBytesBefore = allocator.GetAllocatedBytes(); 
-			playerA.Release();
+			Result<void> releaseResult = playerA.Release();
+			AR_EXPECT_SUCCESS(releaseResult);
 			const U64 allocatedBytesAfter = allocator.GetAllocatedBytes();
 
 			AR_ASSERT(allocatedBytesAfter < allocatedBytesBefore, ErrorCode::UNEXPECTED_RESULT, "Allocated bytes after is not less than allocated bytes before.");
+			AR_ASSERT(!playerA.IsValid(), ErrorCode::UNEXPECTED_RESULT, "Player A is still valid.");
 
 			return Result<void>::Success();
 		}

@@ -517,6 +517,9 @@ namespace Arcane {
 			if (blockDeallocateResult.IsError()) return blockDeallocateResult;
 		}
 
+		mAllocator = nullptr;
+		mBlock = nullptr;
+
 		return Result<void>::Success();
 	}
 
