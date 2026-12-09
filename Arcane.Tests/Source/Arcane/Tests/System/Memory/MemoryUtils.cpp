@@ -20,43 +20,43 @@ namespace Arcane::Tests {
 		Result<void> AlignAddressAlignsCorrectly() {
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x04), 0) == reinterpret_cast<U8*>(0x04), 
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x10), 0) == reinterpret_cast<U8*>(0x10),
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x04), 2) == reinterpret_cast<U8*>(0x04), 
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x10), 2) == reinterpret_cast<U8*>(0x10),
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x04), 4) == reinterpret_cast<U8*>(0x04), 
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x10), 4) == reinterpret_cast<U8*>(0x10),
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x04), 8) == reinterpret_cast<U8*>(0x08), 
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x10), 8) == reinterpret_cast<U8*>(0x10),
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 			
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x04), 16) == reinterpret_cast<U8*>(0x10), 
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			AR_ASSERT(AlignAddress(
 						reinterpret_cast<U8*>(0x10), 16) == reinterpret_cast<U8*>(0x10),
-						ErrorCode::UNEXPECTED_RESULT, "AlignAddress did not correctly align.");
+						ErrorCode::UNEXPECTED_VALUE, "AlignAddress did not correctly align.");
 
 			return Result<void>::Success();
 		}

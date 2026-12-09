@@ -29,7 +29,7 @@ namespace Arcane::Tests {
 
 		Result<void> VirtualAllocationAndDeallocationSucceeds() {
 			const U64 pageSize = GetPageSize();
-			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.");
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_VALUE, "Page size is 0.");
 
 			Result<U8*> allocateResult = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
 			AR_EXPECT_SUCCESS(allocateResult);
@@ -49,7 +49,7 @@ namespace Arcane::Tests {
 
 		Result<void> AllocationWithInvalidAccessFails() {
 			const U64 pageSize = GetPageSize();
-			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_VALUE, "Page size is 0.")
 
 			Result<U8*> result = AllocateVirtual(AllocationPageCount * pageSize, 0);
 			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
@@ -59,7 +59,7 @@ namespace Arcane::Tests {
 
 		Result<void> DeallocationWithInvalidPointerFails() {
 			const U64 pageSize = GetPageSize();
-			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_VALUE, "Page size is 0.")
 
 			Result<void> result = DeallocateVirtual(nullptr, AllocationPageCount * pageSize);
 			AR_EXPECT_ERROR(result, ErrorCode::INVALID_ARGUMENT);
@@ -69,7 +69,7 @@ namespace Arcane::Tests {
 
 		Result<void> DeallocationWithInvalidLengthFails() {
 			const U64 pageSize = GetPageSize();
-			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_RESULT, "Page size is 0.")
+			AR_ASSERT(pageSize != 0, ErrorCode::UNEXPECTED_VALUE, "Page size is 0.")
 
 			Result<U8*> pages = AllocateVirtual(AllocationPageCount * pageSize, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE); 	
 			AR_EXPECT_SUCCESS(pages);

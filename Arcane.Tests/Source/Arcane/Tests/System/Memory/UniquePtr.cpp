@@ -38,9 +38,9 @@ namespace Arcane::Tests {
 			AR_EXPECT_SUCCESS(uniquePtrCreateResult);
 
 			UniquePtr<Player> player = Move(uniquePtrCreateResult.GetValue());
-			AR_ASSERT(player.GetReference().X == -100, ErrorCode::UNEXPECTED_RESULT, "Player X is not -100.");
-			AR_ASSERT(player.GetReference().Y == 64, ErrorCode::UNEXPECTED_RESULT, "Player Y is not 64.");
-			AR_ASSERT(player.GetReference().Z == 100, ErrorCode::UNEXPECTED_RESULT, "Player Z is not 100.");
+			AR_ASSERT(player.GetReference().X == -100, ErrorCode::UNEXPECTED_VALUE, "Player X is not -100.");
+			AR_ASSERT(player.GetReference().Y == 64, ErrorCode::UNEXPECTED_VALUE, "Player Y is not 64.");
+			AR_ASSERT(player.GetReference().Z == 100, ErrorCode::UNEXPECTED_VALUE, "Player Z is not 100.");
 
 			return Result<void>::Success();
 		}
@@ -69,9 +69,9 @@ namespace Arcane::Tests {
 			UniquePtr<Player> b{ Move(a) };
 			Player* pointerB = b.GetPointer();
 
-			AR_ASSERT(pointerA == pointerB, ErrorCode::UNEXPECTED_RESULT, "Pointer A is not the same as pointer B.");
-			AR_ASSERT(a.IsValid() == false, ErrorCode::UNEXPECTED_RESULT, "Pointer A is still valid.");
-			AR_ASSERT(b.IsValid() == true, ErrorCode::UNEXPECTED_RESULT, "Pointer B is not valid.");
+			AR_ASSERT(pointerA == pointerB, ErrorCode::UNEXPECTED_VALUE, "Pointer A is not the same as pointer B.");
+			AR_ASSERT(a.IsValid() == false, ErrorCode::UNEXPECTED_VALUE, "Pointer A is still valid.");
+			AR_ASSERT(b.IsValid() == true, ErrorCode::UNEXPECTED_VALUE, "Pointer B is not valid.");
 
 			return Result<void>::Success();
 		}
@@ -93,9 +93,9 @@ namespace Arcane::Tests {
 			b = Move(a);
 			Player* pointerB = b.GetPointer();
 
-			AR_ASSERT(pointerA == pointerB, ErrorCode::UNEXPECTED_RESULT, "Pointer A is not the same as pointer B.");
-			AR_ASSERT(a.IsValid() == false, ErrorCode::UNEXPECTED_RESULT, "Pointer A is still valid.");
-			AR_ASSERT(b.IsValid() == true, ErrorCode::UNEXPECTED_RESULT, "Pointer B is not valid.");
+			AR_ASSERT(pointerA == pointerB, ErrorCode::UNEXPECTED_VALUE, "Pointer A is not the same as pointer B.");
+			AR_ASSERT(a.IsValid() == false, ErrorCode::UNEXPECTED_VALUE, "Pointer A is still valid.");
+			AR_ASSERT(b.IsValid() == true, ErrorCode::UNEXPECTED_VALUE, "Pointer B is not valid.");
 
 			return Result<void>::Success();
 		}
@@ -110,14 +110,14 @@ namespace Arcane::Tests {
 			AR_EXPECT_SUCCESS(uniquePtrCreateResult);
 
 			UniquePtr<Player> player = Move(uniquePtrCreateResult.GetValue());
-			AR_ASSERT(player.IsValid(), ErrorCode::UNEXPECTED_RESULT, "Player is not valid.");
+			AR_ASSERT(player.IsValid(), ErrorCode::UNEXPECTED_VALUE, "Player is not valid.");
 			
 			const U64 allocatedBytesBefore = allocator.GetAllocatedBytes();
 			player.Release();
 			const U64 allocatedBytesAfter = allocator.GetAllocatedBytes();
 
-			AR_ASSERT(!player.IsValid(), ErrorCode::UNEXPECTED_RESULT, "Player is still valid.");
-			AR_ASSERT(allocatedBytesAfter < allocatedBytesBefore, ErrorCode::UNEXPECTED_RESULT, "Allocated bytes did not change.");
+			AR_ASSERT(!player.IsValid(), ErrorCode::UNEXPECTED_VALUE, "Player is still valid.");
+			AR_ASSERT(allocatedBytesAfter < allocatedBytesBefore, ErrorCode::UNEXPECTED_VALUE, "Allocated bytes did not change.");
 
 			return Result<void>::Success();
 		}

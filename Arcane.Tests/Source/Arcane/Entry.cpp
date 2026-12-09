@@ -6,6 +6,7 @@
 #include <Arcane/Tests/System/Memory/HeapAllocator.hpp>
 #include <Arcane/Tests/System/Memory/UniquePtr.hpp>
 #include <Arcane/Tests/System/Memory/SharedPtr.hpp>
+#include <Arcane/Tests/Data/Buffer.hpp>
 #include <Arcane/Test.hpp>
 
 #include <csignal>
@@ -29,6 +30,8 @@ int main(void) {
 	Arcane::Tests::SetupSignalHandlers();
 
 	Arcane::I32 failedTestCount = 0;
+
+	// Memory System Tests
 	failedTestCount += Arcane::Tests::RunVirtualMemoryAllocationTests();
 	failedTestCount += Arcane::Tests::RunMemoryUtilTests();
 	failedTestCount += Arcane::Tests::RunLinearAllocatorTests();
@@ -37,6 +40,8 @@ int main(void) {
 	failedTestCount += Arcane::Tests::RunHeapAllocatorTests();
 	failedTestCount += Arcane::Tests::RunUniquePtrTests();
 	failedTestCount += Arcane::Tests::RunSharedPtrTests();
+
+	failedTestCount += Arcane::Tests::RunBufferTests();
 
 	return (failedTestCount > 0) ? 1 : 0;
 }

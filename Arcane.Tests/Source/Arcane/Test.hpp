@@ -21,7 +21,7 @@
 			return ::Arcane::Result<void>::FromError((result)); \
 		} \
 	} else { \
-		return ::Arcane::Result<void>::Error(::Arcane::ErrorCode::UNEXPECTED_RESULT, ""); \
+		return ::Arcane::Result<void>::Error(::Arcane::ErrorCode::UNEXPECTED_VALUE, ""); \
 	}
 
 namespace Arcane {

@@ -39,9 +39,9 @@ namespace Arcane::Tests {
 
 			SharedPtr<Player>& player = playerCreateResult.GetValue();
 
-			AR_ASSERT(player.GetReference().X == -100, ErrorCode::UNEXPECTED_RESULT, "Player X is not -100.");
-			AR_ASSERT(player.GetReference().Y == 64, ErrorCode::UNEXPECTED_RESULT, "Player Y is not 64.");
-			AR_ASSERT(player.GetReference().Z == 100, ErrorCode::UNEXPECTED_RESULT, "Player Z is not 100.");
+			AR_ASSERT(player.GetReference().X == -100, ErrorCode::UNEXPECTED_VALUE, "Player X is not -100.");
+			AR_ASSERT(player.GetReference().Y == 64, ErrorCode::UNEXPECTED_VALUE, "Player Y is not 64.");
+			AR_ASSERT(player.GetReference().Z == 100, ErrorCode::UNEXPECTED_VALUE, "Player Z is not 100.");
 
 			return Result<void>::Success();
 		}
@@ -67,10 +67,10 @@ namespace Arcane::Tests {
 			SharedPtr<Player>& playerA = playerCreateResult.GetValue();
 			SharedPtr<Player> playerB{ playerA };
 
-			AR_ASSERT(playerA.GetReference().X == playerB.GetReference().X, ErrorCode::UNEXPECTED_RESULT, "Player A X is not the same as player B X.");
-			AR_ASSERT(playerA.GetReference().Y == playerB.GetReference().Y, ErrorCode::UNEXPECTED_RESULT, "Player A Y is not the same as player B Y.");
-			AR_ASSERT(playerA.GetReference().Z == playerB.GetReference().Z, ErrorCode::UNEXPECTED_RESULT, "Player A Z is not the same as player B Z.");
-			AR_ASSERT(playerB.GetReferenceCount() == 2, ErrorCode::UNEXPECTED_RESULT, "Player reference count is not correct.");
+			AR_ASSERT(playerA.GetReference().X == playerB.GetReference().X, ErrorCode::UNEXPECTED_VALUE, "Player A X is not the same as player B X.");
+			AR_ASSERT(playerA.GetReference().Y == playerB.GetReference().Y, ErrorCode::UNEXPECTED_VALUE, "Player A Y is not the same as player B Y.");
+			AR_ASSERT(playerA.GetReference().Z == playerB.GetReference().Z, ErrorCode::UNEXPECTED_VALUE, "Player A Z is not the same as player B Z.");
+			AR_ASSERT(playerB.GetReferenceCount() == 2, ErrorCode::UNEXPECTED_VALUE, "Player reference count is not correct.");
 
 			return Result<void>::Success();
 		}
@@ -88,10 +88,10 @@ namespace Arcane::Tests {
 			SharedPtr<Player> playerB{};
 			playerB = playerA;
 
-			AR_ASSERT(playerA.GetReference().X == playerB.GetReference().X, ErrorCode::UNEXPECTED_RESULT, "Player A X is not the same as player B X.");
-			AR_ASSERT(playerA.GetReference().Y == playerB.GetReference().Y, ErrorCode::UNEXPECTED_RESULT, "Player A Y is not the same as player B Y.");
-			AR_ASSERT(playerA.GetReference().Z == playerB.GetReference().Z, ErrorCode::UNEXPECTED_RESULT, "Player A Z is not the same as player B Z.");
-			AR_ASSERT(playerB.GetReferenceCount() == 2, ErrorCode::UNEXPECTED_RESULT, "Player reference count is not correct.");
+			AR_ASSERT(playerA.GetReference().X == playerB.GetReference().X, ErrorCode::UNEXPECTED_VALUE, "Player A X is not the same as player B X.");
+			AR_ASSERT(playerA.GetReference().Y == playerB.GetReference().Y, ErrorCode::UNEXPECTED_VALUE, "Player A Y is not the same as player B Y.");
+			AR_ASSERT(playerA.GetReference().Z == playerB.GetReference().Z, ErrorCode::UNEXPECTED_VALUE, "Player A Z is not the same as player B Z.");
+			AR_ASSERT(playerB.GetReferenceCount() == 2, ErrorCode::UNEXPECTED_VALUE, "Player reference count is not correct.");
 
 			return Result<void>::Success();
 		}
@@ -109,10 +109,10 @@ namespace Arcane::Tests {
 
 			SharedPtr<Player> playerB{ Move(playerA) };
 
-			AR_ASSERT(playerB.GetReference().X == -100, ErrorCode::UNEXPECTED_RESULT, "Player X is not -100.");
-			AR_ASSERT(playerB.GetReference().Y == 64, ErrorCode::UNEXPECTED_RESULT, "Player Y is not 64.");
-			AR_ASSERT(playerB.GetReference().Z == 100, ErrorCode::UNEXPECTED_RESULT, "Player Z is not 100.");
-			AR_ASSERT(!playerA.IsValid(), ErrorCode::UNEXPECTED_RESULT, "Player A is still valid.");
+			AR_ASSERT(playerB.GetReference().X == -100, ErrorCode::UNEXPECTED_VALUE, "Player X is not -100.");
+			AR_ASSERT(playerB.GetReference().Y == 64, ErrorCode::UNEXPECTED_VALUE, "Player Y is not 64.");
+			AR_ASSERT(playerB.GetReference().Z == 100, ErrorCode::UNEXPECTED_VALUE, "Player Z is not 100.");
+			AR_ASSERT(!playerA.IsValid(), ErrorCode::UNEXPECTED_VALUE, "Player A is still valid.");
 
 			return Result<void>::Success();
 		}
@@ -131,10 +131,10 @@ namespace Arcane::Tests {
 			SharedPtr<Player> playerB{};
 			playerB = Move(playerA);
 
-			AR_ASSERT(playerB.GetReference().X == -100, ErrorCode::UNEXPECTED_RESULT, "Player X is not -100.");
-			AR_ASSERT(playerB.GetReference().Y == 64, ErrorCode::UNEXPECTED_RESULT, "Player Y is not 64.");
-			AR_ASSERT(playerB.GetReference().Z == 100, ErrorCode::UNEXPECTED_RESULT, "Player Z is not 100.");
-			AR_ASSERT(!playerA.IsValid(), ErrorCode::UNEXPECTED_RESULT, "Player A is still valid.");
+			AR_ASSERT(playerB.GetReference().X == -100, ErrorCode::UNEXPECTED_VALUE, "Player X is not -100.");
+			AR_ASSERT(playerB.GetReference().Y == 64, ErrorCode::UNEXPECTED_VALUE, "Player Y is not 64.");
+			AR_ASSERT(playerB.GetReference().Z == 100, ErrorCode::UNEXPECTED_VALUE, "Player Z is not 100.");
+			AR_ASSERT(!playerA.IsValid(), ErrorCode::UNEXPECTED_VALUE, "Player A is still valid.");
 
 			return Result<void>::Success();
 		}
@@ -155,8 +155,8 @@ namespace Arcane::Tests {
 			AR_EXPECT_SUCCESS(releaseResult);
 			const U64 allocatedBytesAfter = allocator.GetAllocatedBytes();
 
-			AR_ASSERT(allocatedBytesAfter < allocatedBytesBefore, ErrorCode::UNEXPECTED_RESULT, "Allocated bytes after is not less than allocated bytes before.");
-			AR_ASSERT(!playerA.IsValid(), ErrorCode::UNEXPECTED_RESULT, "Player A is still valid.");
+			AR_ASSERT(allocatedBytesAfter < allocatedBytesBefore, ErrorCode::UNEXPECTED_VALUE, "Allocated bytes after is not less than allocated bytes before.");
+			AR_ASSERT(!playerA.IsValid(), ErrorCode::UNEXPECTED_VALUE, "Player A is still valid.");
 
 			return Result<void>::Success();
 		}

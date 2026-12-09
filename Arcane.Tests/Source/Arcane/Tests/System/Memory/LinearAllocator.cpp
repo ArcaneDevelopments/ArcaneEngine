@@ -34,7 +34,7 @@ namespace Arcane::Tests {
 				AR_EXPECT_SUCCESS(allocationResult);
 			}
 
-			AR_ASSERT(allocator.GetAllocatedBytes() == 3 * 256, ErrorCode::UNEXPECTED_RESULT, "Allocated bytes is not correct.")
+			AR_ASSERT(allocator.GetAllocatedBytes() == 3 * 256, ErrorCode::UNEXPECTED_VALUE, "Allocated bytes is not correct.")
 
 			return Result<void>::Success();
 		}
@@ -52,7 +52,7 @@ namespace Arcane::Tests {
 			AR_EXPECT_SUCCESS(allocationResult);
 			AR_ASSERT(
 					reinterpret_cast<U64>(allocationResult.GetValue()) % 16 == 0,
-					ErrorCode::UNEXPECTED_RESULT, "Allocation alignment is not correct.");
+					ErrorCode::UNEXPECTED_VALUE, "Allocation alignment is not correct.");
 
 			return Result<void>::Success();
 		}
@@ -91,12 +91,12 @@ namespace Arcane::Tests {
 			AR_EXPECT_SUCCESS(firstAllocationResult);
 
 			allocator.Reset();
-			AR_ASSERT(allocator.GetAllocatedBytes() == 0, ErrorCode::UNEXPECTED_RESULT, "Allocator did not reset allocated bytes.");
+			AR_ASSERT(allocator.GetAllocatedBytes() == 0, ErrorCode::UNEXPECTED_VALUE, "Allocator did not reset allocated bytes.");
 
 			Result<U8*> secondAllocationResult = allocator.Allocate(256, 16);
 			AR_EXPECT_SUCCESS(secondAllocationResult);
 			AR_ASSERT(firstAllocationResult.GetValue() == secondAllocationResult.GetValue(),
-					ErrorCode::UNEXPECTED_RESULT, "First allocation pointer is not the same as second allocation pointer.");
+					ErrorCode::UNEXPECTED_VALUE, "First allocation pointer is not the same as second allocation pointer.");
 
 			return Result<void>::Success();
 		}

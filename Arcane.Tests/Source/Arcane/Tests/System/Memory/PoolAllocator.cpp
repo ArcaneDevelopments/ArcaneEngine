@@ -51,7 +51,7 @@ namespace Arcane::Tests {
 			for (U64 i = 0; i < 63; i++) {
 				Vector* currentVector = vectors[i];
 				Vector* nextVector = vectors[i + 1];
-				AR_ASSERT(nextVector == currentVector + 1, ErrorCode::UNEXPECTED_RESULT, "Vectors are not correctly allocated.");
+				AR_ASSERT(nextVector == currentVector + 1, ErrorCode::UNEXPECTED_VALUE, "Vectors are not correctly allocated.");
 			}
 
 			return Result<void>::Success();
@@ -96,7 +96,7 @@ namespace Arcane::Tests {
 			Result<U8*> reusedAllocationResult = allocator.Allocate();
 			AR_EXPECT_SUCCESS(reusedAllocationResult);
 
-			AR_ASSERT(reusedAllocationResult.GetValue() == reusedBlock, ErrorCode::UNEXPECTED_RESULT, "Newly allocated block is not the same as deallocated block.");
+			AR_ASSERT(reusedAllocationResult.GetValue() == reusedBlock, ErrorCode::UNEXPECTED_VALUE, "Newly allocated block is not the same as deallocated block.");
 
 			return Result<void>::Success();
 		}
@@ -115,7 +115,7 @@ namespace Arcane::Tests {
 			allocator.Deallocate(reinterpret_cast<U8*>(0xFFFFFFFFFFFFFFFF));
 			const U64 allocatedBytesAfter = allocator.GetAllocatedBytes();
 
-			AR_ASSERT(allocatedBytesAfter == allocatedBytesBefore, ErrorCode::UNEXPECTED_RESULT, "");
+			AR_ASSERT(allocatedBytesAfter == allocatedBytesBefore, ErrorCode::UNEXPECTED_VALUE, "");
 
 			return Result<void>::Success();
 		}

@@ -268,7 +268,7 @@ namespace Arcane {
 		if (pointer < mAddress || pointer >= mAddress + mCapacity) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Pointer is out of bounds for this allocator.");
 
 		Entry* entry = reinterpret_cast<Entry*>(pointer) - 1;
-		if (!entry->IsOccupied) return Result<void>::Error(ErrorCode::UNEXPECTED_RESULT, "Entry of pointer is not occupied.");
+		if (!entry->IsOccupied) return Result<void>::Error(ErrorCode::UNEXPECTED_VALUE, "Entry of pointer is not occupied.");
 
 		ZeroMemory(pointer, entry->Length);
 
