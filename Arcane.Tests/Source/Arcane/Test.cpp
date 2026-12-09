@@ -30,11 +30,11 @@ namespace Arcane {
 	}
 
 	void TestGroup::Begin() {
-		std::printf(OUTPUT_COLOR_YELLOW("TEST GROUP") ": %s\n", Name);
+		std::printf("\n" OUTPUT_COLOR_YELLOW("TEST GROUP") ": %s\n", Name);
 	}
 
 	void TestGroup::End() {
-		std::printf(OUTPUT_COLOR_YELLOW("TEST GROUP RESULTS") ": %u/%u tests passed.\n\n", PassedTests, TestCount);
+		std::printf(OUTPUT_COLOR_YELLOW("TEST GROUP RESULTS") ": %u/%u tests passed.\n", PassedTests, TestCount);
 	}
 
 	Test::Test() { }

@@ -61,7 +61,7 @@ namespace Arcane {
 		virtual ~IAllocator() = default;
 
 		virtual Result<U8*> Allocate(U64 length, U64 alignment) = 0;
-		virtual void Deallocate(U8* pointer) = 0;
+		virtual Result<void> Deallocate(U8* pointer) = 0;
 
 		virtual U64 GetTotalCapacity() const = 0;
 		virtual U64 GetAllocatedBytes() const = 0;
@@ -120,7 +120,7 @@ namespace Arcane {
 		 * @brief
 		 * Does nothing. Memory is reclaimed only by ```Reset()```.
 		 */
-		virtual void Deallocate(U8*) override { }
+		virtual Result<void> Deallocate(U8*) override { return Result<void>::Success(); }
 
 		/**
 		 * @brief
@@ -184,7 +184,7 @@ namespace Arcane {
 		 */
 		Result<U8*> Allocate() { return Allocate(mElementLength, mElementAlignment); }
 		virtual Result<U8*> Allocate(U64 length, U64 alignment) override;
-		void Deallocate(U8* pointer) override;
+		Result<void> Deallocate(U8* pointer) override;
 
 		inline U64 GetElementLength() const { return mElementLength; }
 		inline U64 GetElementAlignment() const { return mElementAlignment; }
@@ -220,8 +220,11 @@ namespace Arcane {
 		StackAllocator& operator=(StackAllocator&& move) = delete;
 		~StackAllocator();
 
+		template<typename T>
+		inline Result<T*> Allocate(U64 count = 1) { return Result<T>::From(Allocate(count * sizeof(T), alignof(T))); }
+
 		Result<U8*> Allocate(U64 length, U64 alignment) override;
-		void Deallocate(U8*) override { }
+		Result<void> Deallocate(U8*) override { return Result<void>::Success(); }
 		Result<void> RollBack(Marker marker);
 
 		inline Marker GetMarker() const { return reinterpret_cast<Marker>(mMarker); }

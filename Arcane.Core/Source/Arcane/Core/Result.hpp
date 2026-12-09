@@ -28,6 +28,12 @@ namespace Arcane {
 		static Result<T> Success(T& value);
 		static Result<T> Error(ErrorCode code, const C8* description);
 
+		template<typename U>
+		static Result<T> FromError(Result<U>& other);
+
+		template<typename U>
+		static Result<T> FromError(Result<U>&& other);
+
 		Result();
 		Result(const Result<T>& copy) = delete;
 		Result<T>& operator=(const Result<T>& copy) = delete;
@@ -58,6 +64,11 @@ namespace Arcane {
 
 		static Result<void> Success();
 		static Result<void> Error(ErrorCode code, const C8* description);
+		template<typename U>
+		static Result<void> FromError(Result<U>& other);
+
+		template<typename U>
+		static Result<void> FromError(Result<U>&& other);
 		
 		template<typename U>
 		static Result<void> FromError(const Result<U>& other);
@@ -99,6 +110,18 @@ namespace Arcane {
 	}
 
 	template<typename T>
+	template<typename U>
+	Result<T> Result<T>::FromError(Result<U>& other) {
+		return Result<T>::Error(other.GetErrorCode(), other.GetErrorDescription());
+	}
+
+	template<typename T>
+	template<typename U>
+	Result<T> Result<T>::FromError(Result<U>&& other) {
+		return Result<T>::Error(other.GetErrorCode(), other.GetErrorDescription());
+	}
+
+	template<typename T>
 	Result<T>::Result() { }
 	
 	template<typename T>
@@ -122,6 +145,16 @@ namespace Arcane {
 		if (mErrorCode != ErrorCode::NO_ERROR) return;
 
 		DestroyAt<T>(&mValue);
+	}
+
+	template<typename U>
+	Result<void> Result<void>::FromError(Result<U>& other) {
+		return Result<void>::Error(other.GetErrorCode(), other.GetErrorDescription());
+	}
+
+	template<typename U>
+	Result<void> Result<void>::FromError(Result<U>&& other) {
+		return Result<void>::Error(other.GetErrorCode(), other.GetErrorDescription());
 	}
 
 }

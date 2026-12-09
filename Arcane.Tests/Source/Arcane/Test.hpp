@@ -12,13 +12,13 @@
 
 #define AR_EXPECT_SUCCESS(result) \
 	if ((result).IsError()) { \
-		return Result<void>::Error((result).GetErrorCode(), (result).GetErrorDescription()); \
+		return Result<void>::FromError((result)); \
 	} 
 
 #define AR_EXPECT_ERROR(result, expected) \
 	if ((result).IsError()) { \
 		if ((result).GetErrorCode() != (expected)) { \
-			return ::Arcane::Result<void>::Error((result).GetErrorCode(), (result).GetErrorDescription()); \
+			return ::Arcane::Result<void>::FromError((result)); \
 		} \
 	} else { \
 		return ::Arcane::Result<void>::Error(::Arcane::ErrorCode::UNEXPECTED_RESULT, ""); \

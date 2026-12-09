@@ -8,6 +8,8 @@
 #include <csignal>
 #include <signal.h>
 
+#include <cstdio>
+
 namespace Arcane::Tests {
 
 	void SetupSignalHandlers() {
@@ -20,6 +22,7 @@ namespace Arcane::Tests {
 	}
 
 }
+
 
 int main(void) {
 	Arcane::Tests::SetupSignalHandlers();
