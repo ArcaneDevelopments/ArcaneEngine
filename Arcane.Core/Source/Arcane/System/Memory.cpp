@@ -55,6 +55,7 @@ namespace Arcane {
 	}
 
 	LinearAllocator::~LinearAllocator() {
+		if (mAddress == nullptr) return;
 		Reset();
 		DeallocateVirtual(mAddress, mCapacity);
 	}
@@ -118,6 +119,7 @@ namespace Arcane {
 	}
 
 	PoolAllocator::~PoolAllocator() {
+		if (mAddress == nullptr) return;
 		DeallocateVirtual(mAddress, mCapacity);
 	}
 
@@ -176,6 +178,7 @@ namespace Arcane {
 	}
 
 	StackAllocator::~StackAllocator() {
+		if (mAddress == nullptr) return;
 		DeallocateVirtual(mAddress, mCapacity);
 	}
 
@@ -185,7 +188,8 @@ namespace Arcane {
 		if (!IsValidMemoryAlignment(alignment)) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment must be a valid memory alignment.");
 		if (AlignAddress(mMarker, alignment) + length > mAddress + mCapacity) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "This allocator does not have enough memory to allocate the given memory block.");
 
-		U8* current = mMarker;
+		U8* current = AlignAddress(mMarker, alignment);
+		mMarker = current + length;
 
 		return Result<U8*>::Success(current);
 	}
@@ -199,6 +203,142 @@ namespace Arcane {
 		mMarker = marker;
 
 		return Result<void>::Success();
+	}
+
+	Result<HeapAllocator> HeapAllocator::Create(U64 length) {
+		if (length == 0) return Result<HeapAllocator>::Error(ErrorCode::INVALID_ARGUMENT, "Length must be greater than 0.");
+
+		HeapAllocator allocator{};
+		allocator.mCapacity = length;
+
+		Result<U8*> allocateResult = AllocateVirtual(allocator.mCapacity, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+		if (allocateResult.IsError()) return Result<HeapAllocator>::FromError(allocateResult);
+
+		allocator.mAddress = allocateResult.GetValue();
+		allocator.mEntries = reinterpret_cast<Entry*>(allocator.mAddress);
+
+		allocator.mEntries->Length = allocator.mCapacity - sizeof(Entry);
+		allocator.mEntries->IsOccupied = false;
+
+		return Result<HeapAllocator>::Success(allocator);
+	}
+
+	HeapAllocator::HeapAllocator()
+		: mAddress(nullptr), mCapacity(0), mEntries(nullptr), mAllocatedBytes(0) { }
+
+	HeapAllocator::HeapAllocator(HeapAllocator&& move)
+		: mAddress(move.mAddress), mCapacity(move.mCapacity), mEntries(move.mEntries), mAllocatedBytes(move.mAllocatedBytes) {
+		move.mAddress = nullptr;
+		move.mCapacity = 0;
+		move.mEntries = nullptr;
+		move.mAllocatedBytes = 0;
+	}
+
+	HeapAllocator::~HeapAllocator() {
+		if (mAddress == nullptr) return; 
+		DeallocateVirtual(mAddress, mCapacity);
+	}
+
+	Result<U8*> HeapAllocator::Allocate(U64 length, U64 alignment) {
+		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (length == 0) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Length must be greater than 0.");
+		if (!IsValidMemoryAlignment(alignment)) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment must be a valid memory alignment.");
+
+		// We ignore alignment because all allocations made by this allocator will be aligned to 16 bytes.
+		((void)alignment);
+
+		U64 roundedUpLength = (length % BLOCK_LENGTH == 0) ? length : length + (length - (length % BLOCK_LENGTH));
+
+		Entry* entry = FindAvailableEntry(roundedUpLength);
+		if (entry == nullptr) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "This allocator is out of available memory.");
+			
+		if (CanSplitEntry(entry, roundedUpLength)) {
+			SplitEntry(entry, roundedUpLength);
+		}
+
+		mAllocatedBytes += roundedUpLength + sizeof(Entry);
+
+		entry->IsOccupied = true;
+
+		return Result<U8*>::Success(reinterpret_cast<U8*>(entry + 1));
+	}
+
+	Result<void> HeapAllocator::Deallocate(U8* pointer) {
+		if (mAddress == nullptr) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (pointer < mAddress || pointer >= mAddress + mCapacity) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Pointer is out of bounds for this allocator.");
+
+		Entry* entry = reinterpret_cast<Entry*>(pointer) - 1;
+		if (!entry->IsOccupied) return Result<void>::Error(ErrorCode::UNEXPECTED_RESULT, "Entry of pointer is not occupied.");
+
+		ZeroMemory(pointer, entry->Length);
+
+		mAllocatedBytes -= entry->Length + sizeof(Entry);
+		entry->IsOccupied = false;
+
+		Entry* nextEntry = CalculateNextEntry(entry);
+
+		if (nextEntry != nullptr && !nextEntry->IsOccupied) {
+			MergeConsecutiveEntries(entry);
+		}
+
+		return Result<void>::Success();
+	}
+
+	void HeapAllocator::Defragment() {
+		if (mAddress == nullptr) return;
+		
+		Entry* currentEntry = mEntries;
+
+		while (currentEntry != nullptr) {
+			Entry* nextEntry = CalculateNextEntry(currentEntry);
+			if (nextEntry == nullptr) break;
+
+			if (currentEntry->IsOccupied || nextEntry->IsOccupied) {
+				currentEntry = CalculateNextEntry(nextEntry);
+				continue;
+			}
+
+			MergeConsecutiveEntries(currentEntry);
+		}
+	}
+
+	HeapAllocator::Entry* HeapAllocator::CalculateNextEntry(Entry* current) {
+		Entry* next = reinterpret_cast<Entry*>(reinterpret_cast<U8*>(current + 1) + current->Length);
+		if (reinterpret_cast<U8*>(next) >= mAddress + mCapacity) return nullptr;
+		return next;
+	}
+
+	HeapAllocator::Entry* HeapAllocator::FindAvailableEntry(U64 length) {
+		for (Entry* current = mEntries; current != nullptr; current = CalculateNextEntry(current)) {
+			if (current->IsOccupied) continue;
+			if (current->Length < length) continue;
+			return current;
+		}
+
+		return nullptr;
+	}
+
+	B8 HeapAllocator::CanSplitEntry(Entry* entry, U64 length) {
+		return entry->Length >= length + sizeof(Entry) + BLOCK_LENGTH;	
+	}
+
+	HeapAllocator::Entry* HeapAllocator::SplitEntry(Entry* entry, U64 length) {
+		const U64 remainingLength = entry->Length - length - sizeof(Entry);
+
+		Entry* newEntry = reinterpret_cast<Entry*>(reinterpret_cast<U8*>(entry + 1) + length);
+		newEntry->Length = remainingLength;
+		newEntry->IsOccupied = false;
+
+		entry->Length = length;
+
+		return newEntry;
+	}
+
+	void HeapAllocator::MergeConsecutiveEntries(Entry* entry) {
+		Entry* nextEntry = CalculateNextEntry(entry);
+
+		entry->Length += nextEntry->Length + sizeof(Entry);
+		ZeroMemory(reinterpret_cast<U8*>(nextEntry), sizeof(Entry));
 	}
 
 }

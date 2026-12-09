@@ -2,13 +2,12 @@
 #include <Arcane/Tests/LinearAllocator.hpp>
 #include <Arcane/Tests/PoolAllocator.hpp>
 #include <Arcane/Tests/StackAllocator.hpp>
+#include <Arcane/Tests/HeapAllocator.hpp>
 #include <Arcane/Tests/MemoryUtils.hpp>
 #include <Arcane/Test.hpp>
 
 #include <csignal>
 #include <signal.h>
-
-#include <cstdio>
 
 namespace Arcane::Tests {
 
@@ -32,6 +31,7 @@ int main(void) {
 	failedTestCount += Arcane::Tests::RunLinearAllocatorTests();
 	failedTestCount += Arcane::Tests::RunPoolAllocatorTests();
 	failedTestCount += Arcane::Tests::RunStackAllocatorTests();
+	failedTestCount += Arcane::Tests::RunHeapAllocatorTests();
 	failedTestCount += Arcane::Tests::RunMemoryUtilTests();
 
 	return (failedTestCount > 0) ? 1 : 0;

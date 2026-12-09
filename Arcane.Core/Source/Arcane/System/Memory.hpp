@@ -239,6 +239,55 @@ namespace Arcane {
 		Marker mMarker;
 	};
 
+	/**
+	 * @brief
+	 * @details
+	 * **Type safe**: No 
+	 * **Thread safe**: No
+	 */
+	class HeapAllocator : public IAllocator {
+	public:
+		static constexpr U64 BLOCK_LENGTH = 16;
+
+		static Result<HeapAllocator> Create(U64 length);
+
+		HeapAllocator();
+		HeapAllocator(const HeapAllocator& copy) = delete;
+		HeapAllocator& operator=(const HeapAllocator& copy) = delete;
+		HeapAllocator(HeapAllocator&& move);
+		HeapAllocator& operator=(HeapAllocator&& move) = delete;
+		~HeapAllocator();
+
+		template<typename T>
+		inline Result<T*> Allocate(U64 count = 1) { return Result<T>::From(Allocate(count * sizeof(T), alignof(T))); }
+
+		Result<U8*> Allocate(U64 length, U64 alignment) override;
+		Result<void> Deallocate(U8* pointer) override;
+
+		void Defragment();
+
+		inline U64 GetAllocatedBytes() const override { return mAllocatedBytes; }
+		inline U64 GetTotalCapacity() const override { return mCapacity; }
+
+	private:
+		struct Entry {
+			U64 Length;
+			U64 IsOccupied;
+		};
+
+		Entry* CalculateNextEntry(Entry* current);
+		Entry* FindAvailableEntry(U64 length);
+		B8 CanSplitEntry(Entry* entry, U64 length);
+		Entry* SplitEntry(Entry* entry, U64 size);
+		void MergeConsecutiveEntries(Entry* entry);
+
+		U8* mAddress;
+		U64 mCapacity;
+
+		Entry* mEntries;
+		U64 mAllocatedBytes;
+	};
+
 }
 
 #endif // ARCANE_CORE_SYSTEM_MEMORY_HPP_
