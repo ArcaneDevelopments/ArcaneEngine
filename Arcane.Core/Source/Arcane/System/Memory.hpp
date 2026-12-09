@@ -1,6 +1,7 @@
 #ifndef ARCANE_CORE_SYSTEM_MEMORY_HPP_
 #define ARCANE_CORE_SYSTEM_MEMORY_HPP_
 
+#include "Arcane/Core/Types.hpp"
 #include <Arcane/Core/Result.hpp>
 #include <Arcane/Core/Platform.hpp>
 
@@ -63,6 +64,8 @@ namespace Arcane {
 		virtual Result<U8*> Allocate(U64 length, U64 alignment) = 0;
 		virtual Result<void> Deallocate(U8* pointer) = 0;
 
+		virtual B8 IsValid() const = 0;
+
 		virtual U64 GetTotalCapacity() const = 0;
 		virtual U64 GetAllocatedBytes() const = 0;
 	};
@@ -114,13 +117,15 @@ namespace Arcane {
 		 * * ```INVALID_ARGUMENT``` ```alignment``` is not a valid memory alignment.
 		 * * ```OUT_OF_MEMORY``` the aligned start plus length is out of bounds for this allocator.
 		 */
-		virtual Result<U8*> Allocate(U64 length, U64 alignment) override;
+		Result<U8*> Allocate(U64 length, U64 alignment) override;
 
 		/**
 		 * @brief
 		 * Does nothing. Memory is reclaimed only by ```Reset()```.
 		 */
-		virtual Result<void> Deallocate(U8*) override { return Result<void>::Success(); }
+		Result<void> Deallocate(U8*) override { return Result<void>::Success(); }
+
+		inline B8 IsValid() const override { return mAddress != nullptr; } 
 
 		/**
 		 * @brief
@@ -183,8 +188,10 @@ namespace Arcane {
 		 *
 		 */
 		Result<U8*> Allocate() { return Allocate(mElementLength, mElementAlignment); }
-		virtual Result<U8*> Allocate(U64 length, U64 alignment) override;
+		Result<U8*> Allocate(U64 length, U64 alignment) override;
 		Result<void> Deallocate(U8* pointer) override;
+
+		inline B8 IsValid() const override { return mAddress != nullptr; }
 
 		inline U64 GetElementLength() const { return mElementLength; }
 		inline U64 GetElementAlignment() const { return mElementAlignment; }
@@ -227,6 +234,8 @@ namespace Arcane {
 		Result<void> Deallocate(U8*) override { return Result<void>::Success(); }
 		Result<void> RollBack(Marker marker);
 
+		inline B8 IsValid() const override { return mAddress != nullptr; }
+
 		inline Marker GetMarker() const { return reinterpret_cast<Marker>(mMarker); }
 
 		inline U64 GetAllocatedBytes() const override { return mMarker - mAddress; }
@@ -266,6 +275,8 @@ namespace Arcane {
 
 		void Defragment();
 
+		inline B8 IsValid() const override { return mAddress != nullptr; }
+
 		inline U64 GetAllocatedBytes() const override { return mAllocatedBytes; }
 		inline U64 GetTotalCapacity() const override { return mCapacity; }
 
@@ -287,6 +298,95 @@ namespace Arcane {
 		Entry* mEntries;
 		U64 mAllocatedBytes;
 	};
+
+	template<typename T>
+	class UniquePtr {
+	public:
+		template<typename... Args>
+		static Result<UniquePtr<T>> Create(IAllocator& allocator, Args&&... args);
+
+		UniquePtr();
+		UniquePtr(const UniquePtr<T>& copy) = delete;
+		UniquePtr<T>& operator=(const UniquePtr<T>& copy) = delete;
+		UniquePtr(UniquePtr<T>&& move);
+		UniquePtr<T>& operator=(UniquePtr<T>&& move);
+		~UniquePtr();
+
+		Result<void> Release();
+
+		inline B8 IsValid() const { return mPointer != nullptr; }
+
+		inline T* GetPointer() { return mPointer; }
+		inline const T* GetPointer() const { return mPointer; }
+		inline T& GetReference() { return *mPointer; }
+		inline const T& GetReference() const { return *mPointer; }
+
+		inline IAllocator* GetAllocator() const { return mAllocator; }
+	private:
+		IAllocator* mAllocator;
+		T* mPointer;
+	};
+
+	template<typename T>
+	template<typename... Args>
+	Result<UniquePtr<T>> UniquePtr<T>::Create(IAllocator& allocator, Args&&... args) {
+		if (!allocator.IsValid()) return Result<UniquePtr<T>>::Error(ErrorCode::INVALID_ARGUMENT, "The given allocator is invalid.");
+
+		UniquePtr<T> pointer;
+		pointer.mAllocator = &allocator;
+
+		Result<U8*> allocateResult = pointer.mAllocator->Allocate(sizeof(T), alignof(T));
+		if (allocateResult.IsError()) return Result<UniquePtr<T>>::FromError(allocateResult);
+		pointer.mPointer = reinterpret_cast<T*>(allocateResult.GetValue());
+
+		pointer.mPointer = ConstructAt(pointer.mPointer, Forward<Args>(args)...);
+
+		return Result<UniquePtr<T>>::Success(pointer);
+	}
+
+	template<typename T>
+	UniquePtr<T>::UniquePtr()
+		: mAllocator(nullptr), mPointer(nullptr) { }
+
+	template<typename T>
+	UniquePtr<T>::UniquePtr(UniquePtr<T>&& move)
+		: mAllocator(move.mAllocator), mPointer(move.mPointer) {
+		move.mAllocator = nullptr;
+		move.mPointer = nullptr;
+	}
+
+	template<typename T>
+	UniquePtr<T>& UniquePtr<T>::operator=(UniquePtr<T>&& move) {
+		Release();
+
+		mAllocator = move.mAllocator;
+		mPointer = move.mPointer;
+
+		move.mAllocator = nullptr;
+		move.mPointer = nullptr;
+
+		return *this;
+	}
+
+	template<typename T>
+	UniquePtr<T>::~UniquePtr() {
+		Release();
+	}
+
+	template<typename T>
+	Result<void> UniquePtr<T>::Release() {
+		if (!IsValid()) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This pointer is invalid.");
+
+		DestroyAt(mPointer);
+
+		Result<void> deallocateResult = mAllocator->Deallocate(reinterpret_cast<U8*>(mPointer));
+		if (deallocateResult.IsError()) return deallocateResult;
+
+		mAllocator = nullptr;
+		mPointer = nullptr;
+
+		return Result<void>::Success();
+	}
 
 }
 

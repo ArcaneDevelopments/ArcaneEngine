@@ -40,8 +40,8 @@ namespace Arcane {
 	}
 
 	template<typename T, typename... Args>
-	constexpr T* CreateAt(T* pointer, Args&&... args) {
-		return new (pointer) T(Forward(args)...);
+	constexpr T* ConstructAt(T* pointer, Args&&... args) {
+		return new (pointer) T(Forward<Args>(args)...);
 	}
 
 	template<typename T>

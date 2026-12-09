@@ -55,7 +55,7 @@ namespace Arcane {
 	}
 
 	LinearAllocator::~LinearAllocator() {
-		if (mAddress == nullptr) return;
+		if (!IsValid()) return;
 		Reset();
 		DeallocateVirtual(mAddress, mCapacity);
 	}
@@ -66,7 +66,7 @@ namespace Arcane {
 	}
 
 	Result<U8*> LinearAllocator::Allocate(U64 length, U64 alignment) {
-		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is not valid.");
+		if (!IsValid()) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is not valid.");
 		if (length == 0) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Length must be greater than 0.");
 		if (!IsValidMemoryAlignment(alignment)) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment must be a valid memory alignment");
 
@@ -119,12 +119,12 @@ namespace Arcane {
 	}
 
 	PoolAllocator::~PoolAllocator() {
-		if (mAddress == nullptr) return;
+		if (!IsValid()) return;
 		DeallocateVirtual(mAddress, mCapacity);
 	}
 
 	Result<U8*> PoolAllocator::Allocate(U64 length, U64 alignment) {
-		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (!IsValid()) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
 		if (length != mElementLength) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested length is not the same as element length.");
 		if (alignment != mElementAlignment) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Requested alignment is not the same as element alignment.");
 		if (*mFreeList == nullptr) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "Out of memory.");
@@ -138,7 +138,7 @@ namespace Arcane {
 	}
 
 	Result<void> PoolAllocator::Deallocate(U8* pointer) {
-		if (mAddress == nullptr) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (!IsValid()) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
 		if (mAddress > pointer || pointer >= mAddress + mCapacity) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Pointer is out of bounds for this allocator.");
 
 		U8* freeList = reinterpret_cast<U8*>(mFreeList);
@@ -178,12 +178,12 @@ namespace Arcane {
 	}
 
 	StackAllocator::~StackAllocator() {
-		if (mAddress == nullptr) return;
+		if (!IsValid()) return;
 		DeallocateVirtual(mAddress, mCapacity);
 	}
 
 	Result<U8*> StackAllocator::Allocate(U64 length, U64 alignment) {
-		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (!IsValid()) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
 		if (length == 0) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Length must be greater than 0.");
 		if (!IsValidMemoryAlignment(alignment)) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment must be a valid memory alignment.");
 		if (AlignAddress(mMarker, alignment) + length > mAddress + mCapacity) return Result<U8*>::Error(ErrorCode::OUT_OF_MEMORY, "This allocator does not have enough memory to allocate the given memory block.");
@@ -195,7 +195,7 @@ namespace Arcane {
 	}
 	
 	Result<void> StackAllocator::RollBack(Marker marker) {
-		if (mAddress == nullptr) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (!IsValid()) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
 		if (marker > mMarker) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Marker is out of bounds for this allocator.");
 		if (marker < mAddress) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Marker is out of bounds for this allocator.");
 
@@ -235,12 +235,12 @@ namespace Arcane {
 	}
 
 	HeapAllocator::~HeapAllocator() {
-		if (mAddress == nullptr) return; 
+		if (!IsValid()) return; 
 		DeallocateVirtual(mAddress, mCapacity);
 	}
 
 	Result<U8*> HeapAllocator::Allocate(U64 length, U64 alignment) {
-		if (mAddress == nullptr) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (!IsValid()) return Result<U8*>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
 		if (length == 0) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Length must be greater than 0.");
 		if (!IsValidMemoryAlignment(alignment)) return Result<U8*>::Error(ErrorCode::INVALID_ARGUMENT, "Alignment must be a valid memory alignment.");
 
@@ -264,7 +264,7 @@ namespace Arcane {
 	}
 
 	Result<void> HeapAllocator::Deallocate(U8* pointer) {
-		if (mAddress == nullptr) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
+		if (!IsValid()) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This allocator is invalid.");
 		if (pointer < mAddress || pointer >= mAddress + mCapacity) return Result<void>::Error(ErrorCode::INVALID_ARGUMENT, "Pointer is out of bounds for this allocator.");
 
 		Entry* entry = reinterpret_cast<Entry*>(pointer) - 1;
@@ -285,7 +285,7 @@ namespace Arcane {
 	}
 
 	void HeapAllocator::Defragment() {
-		if (mAddress == nullptr) return;
+		if (!IsValid()) return;
 		
 		Entry* currentEntry = mEntries;
 
