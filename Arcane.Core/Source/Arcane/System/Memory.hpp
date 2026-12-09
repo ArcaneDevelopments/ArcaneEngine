@@ -61,6 +61,13 @@ namespace Arcane {
 	public:
 		virtual ~IAllocator() = default;
 
+		template<typename T>
+		Result<T*> Allocate(U64 count = 1) {
+			Result<U8*> allocateResult = Allocate(count * sizeof(T), alignof(T));
+			if (allocateResult.IsError()) return Result<T*>::FromError(allocateResult);
+			return Result<T*>::Success(reinterpret_cast<T*>(allocateResult.GetValue()));
+		}
+
 		virtual Result<U8*> Allocate(U64 length, U64 alignment) = 0;
 		virtual Result<void> Deallocate(U8* pointer) = 0;
 
@@ -328,6 +335,38 @@ namespace Arcane {
 	};
 
 	template<typename T>
+	class SharedPtr {
+	public:
+		template<typename... Args>
+		static Result<SharedPtr<T>> Create(IAllocator& allocator, Args&&... args);
+
+		SharedPtr();
+		SharedPtr(const SharedPtr<T>& copy);
+		SharedPtr<T>& operator=(const SharedPtr<T>& copy);
+		SharedPtr(SharedPtr<T>&& move);
+		SharedPtr<T>& operator=(SharedPtr<T>&& move);
+		~SharedPtr();
+
+		Result<void> Release();
+
+		inline T* GetPointer() { return mBlock->Pointer; }
+		inline const T* GetPointer() const { return mBlock->Pointer; }
+		inline T& GetReference() { return *mBlock->Pointer; }
+		inline const T& GetReference() const { return *mBlock->Pointer; }
+		inline U64 GetReferenceCount() const { return mBlock->Count; }
+
+		inline B8 IsValid() const { return mBlock != nullptr; }
+	private:
+		struct Block {
+			U64 Count;
+			T* Pointer;
+		};
+
+		IAllocator* mAllocator;
+		Block* mBlock;
+	};
+
+	template<typename T>
 	template<typename... Args>
 	Result<UniquePtr<T>> UniquePtr<T>::Create(IAllocator& allocator, Args&&... args) {
 		if (!allocator.IsValid()) return Result<UniquePtr<T>>::Error(ErrorCode::INVALID_ARGUMENT, "The given allocator is invalid.");
@@ -384,6 +423,99 @@ namespace Arcane {
 
 		mAllocator = nullptr;
 		mPointer = nullptr;
+
+		return Result<void>::Success();
+	}
+
+	template<typename T>
+	template<typename... Args>
+	Result<SharedPtr<T>> SharedPtr<T>::Create(IAllocator& allocator, Args&&... args) {
+		if (!allocator.IsValid()) return Result<SharedPtr<T>>::Error(ErrorCode::INVALID_ARGUMENT, "Allocator is not valid.");
+
+		SharedPtr<T> pointer{};
+		pointer.mAllocator = &allocator;
+
+		Result<Block*> blockAllocateResult = pointer.mAllocator->Allocate<Block>();
+		if (blockAllocateResult.IsError()) return Result<SharedPtr<T>>::FromError(blockAllocateResult);
+
+		Result<T*> valueAllocateResult = pointer.mAllocator->Allocate<T>();
+		if (valueAllocateResult.IsError()) return Result<SharedPtr<T>>::FromError(valueAllocateResult);
+
+		pointer.mBlock = blockAllocateResult.GetValue();
+		pointer.mBlock->Pointer = valueAllocateResult.GetValue();
+		pointer.mBlock->Count = 1;
+
+		ConstructAt(pointer.mBlock->Pointer, Forward<Args>(args)...);
+
+		return Result<SharedPtr<T>>::Success(pointer);
+	}
+
+	template<typename T>
+	SharedPtr<T>::SharedPtr()
+		: mAllocator(nullptr), mBlock(nullptr) { }
+
+	template<typename T>
+	SharedPtr<T>::SharedPtr(const SharedPtr<T>& copy)
+		: mAllocator(copy.mAllocator), mBlock(copy.mBlock) {
+		if (!copy.IsValid()) return;
+
+		mBlock->Count++;
+	}
+
+	template<typename T>
+	SharedPtr<T>& SharedPtr<T>::operator=(const SharedPtr<T>& copy) {
+		Release();
+
+		mAllocator = copy.mAllocator;
+		mBlock = copy.mBlock;
+
+		mBlock->Count++;
+
+		return *this;
+	}
+
+	template<typename T>
+	SharedPtr<T>::SharedPtr(SharedPtr<T>&& move)
+		: mAllocator(move.mAllocator), mBlock(move.mBlock) {
+		
+		move.mAllocator = nullptr;
+		move.mBlock = nullptr;
+	}
+
+	template<typename T>
+	SharedPtr<T>& SharedPtr<T>::operator=(SharedPtr<T>&& move) {
+		Release();
+
+		mAllocator = move.mAllocator;
+		mBlock = move.mBlock;
+
+		move.mAllocator = nullptr;
+		move.mBlock = nullptr;
+
+		return *this;
+	}
+
+	template<typename T>
+	SharedPtr<T>::~SharedPtr() {
+		Release();
+	}
+
+	template<typename T>
+	Result<void> SharedPtr<T>::Release() {
+		if (!IsValid()) return Result<void>::Success();	
+
+		mBlock->Count--;
+
+		if (mBlock->Count == 0) {
+			DestroyAt(mBlock->Pointer);
+			Result<void> valueDeallocateResult = mAllocator->Deallocate(reinterpret_cast<U8*>(mBlock->Pointer));
+			if (valueDeallocateResult.IsError()) return valueDeallocateResult;
+
+			mBlock->Pointer = nullptr;
+
+			Result<void> blockDeallocateResult = mAllocator->Deallocate(reinterpret_cast<U8*>(mBlock));
+			if (blockDeallocateResult.IsError()) return blockDeallocateResult;
+		}
 
 		return Result<void>::Success();
 	}

@@ -5,6 +5,7 @@
 #include <Arcane/Tests/System/Memory/StackAllocator.hpp>
 #include <Arcane/Tests/System/Memory/HeapAllocator.hpp>
 #include <Arcane/Tests/System/Memory/UniquePtr.hpp>
+#include <Arcane/Tests/System/Memory/SharedPtr.hpp>
 #include <Arcane/Test.hpp>
 
 #include <csignal>
@@ -35,6 +36,7 @@ int main(void) {
 	failedTestCount += Arcane::Tests::RunStackAllocatorTests();
 	failedTestCount += Arcane::Tests::RunHeapAllocatorTests();
 	failedTestCount += Arcane::Tests::RunUniquePtrTests();
+	failedTestCount += Arcane::Tests::RunSharedPtrTests();
 
 	return (failedTestCount > 0) ? 1 : 0;
 }
