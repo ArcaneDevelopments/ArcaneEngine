@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <errno.h>
+#include <sys/stat.h>
 
 namespace Arcane {
 
@@ -25,6 +26,30 @@ namespace Arcane {
 		}
 
 		return Result<void>::Success();
+	}
+
+	Result<IFile::Info> IFile::GetInfo(const StringView& path) {
+		C8 filePathBuffer[MAX_FILEPATH_LENGTH + 1] = {};
+		if (path.GetLength() > MAX_FILEPATH_LENGTH) return Result<IFile::Info>::Error(ErrorCode::INVALID_ARGUMENT, "Filepath exceeds MAX_FILEPATH_LENGTH.");
+
+		Copy(path, Slice<C8>{ filePathBuffer, path.GetLength() });
+		filePathBuffer[path.GetLength()] = 0;
+
+		struct stat fileStatus{};
+		int result = stat(filePathBuffer, &fileStatus);	
+		if (result == -1) {
+			if (errno == EACCES) return Result<IFile::Info>::Error(ErrorCode::NO_PERMISSION, "Search permission is denied.");
+			if (errno == ENOENT) return Result<IFile::Info>::Error(ErrorCode::FILE_DOES_NOT_EXIST, "File does not exist.");
+			if (errno == ENOMEM) return Result<IFile::Info>::Error(ErrorCode::OUT_OF_MEMORY, "The kernel is out of available memory.");
+			return Result<IFile::Info>::Error(ErrorCode::SYSTEM_ERROR, "An unknown system error occurred.");
+		}
+		
+		IFile::Info info = {
+			.Length = static_cast<U64>(fileStatus.st_size),
+			.LastModificationTime = Time{ fileStatus.st_mtim.tv_nsec / 1'000'000'000.0 + fileStatus.st_mtim.tv_sec }
+		};
+
+		return Result<IFile::Info>::Success(info);
 	}
 
 	Result<UniquePtr<IFile>> IFile::Open(IAllocator &allocator, const StringView &path, AccessRights rights, FileOpenFlags flags) {

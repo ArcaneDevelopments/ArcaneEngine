@@ -3,6 +3,7 @@
 
 #include <Arcane/Core/Platform.hpp>
 #include <Arcane/Data/String.hpp>
+#include "./Time.hpp"
 
 namespace Arcane {
 
@@ -30,10 +31,15 @@ namespace Arcane {
 			END
 		};
 
+		struct Info {
+			U64 Length;
+			Time LastModificationTime;	
+		};
+
 		static constexpr U64 MAX_FILEPATH_LENGTH = 255;
 
 		static Result<void> Delete(const StringView& path);
-
+		static Result<Info> GetInfo(const StringView& path);
 		static Result<UniquePtr<IFile>> Open(IAllocator& allocator, const StringView& path, AccessRights rights, FileOpenFlags flags);
 
 		virtual	~IFile() = default;

@@ -3,7 +3,6 @@
 #include "Arcane/Test.hpp"
 
 #include <Arcane/System/File.hpp>
-#include <cstdio>
 
 namespace Arcane::Tests {
 
