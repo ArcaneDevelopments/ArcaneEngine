@@ -30,7 +30,7 @@ namespace Arcane::Tests {
 			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 			
 			for (U64 i = 0; i < 3; i++) {
-				Result<U8*> allocationResult = allocator.Allocate(256, 0);	
+				Result<U8*> allocationResult = allocator.Allocate(256, 1);
 				AR_EXPECT_SUCCESS(allocationResult);
 			}
 
@@ -45,7 +45,7 @@ namespace Arcane::Tests {
 
 			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<U8*> paddingResult = allocator.Allocate(4, 0); 
+			Result<U8*> paddingResult = allocator.Allocate(4, 1); 
 			AR_EXPECT_SUCCESS(paddingResult);
 
 			Result<U8*> allocationResult = allocator.Allocate(16, 16);
@@ -60,7 +60,7 @@ namespace Arcane::Tests {
 		Result<void> AllocationWithInvalidAllocatorFails() {
 			LinearAllocator allocator{};
 
-			Result<U8*> allocationResult = allocator.Allocate(256, 0);
+			Result<U8*> allocationResult = allocator.Allocate(256, 1);
 			AR_EXPECT_ERROR(allocationResult, ErrorCode::INVALID_OBJECT);
 
 			return Result<void>::Success();	
@@ -72,10 +72,10 @@ namespace Arcane::Tests {
 
 			LinearAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<U8*> fillResult = allocator.Allocate(900 * 1024, 0);
+			Result<U8*> fillResult = allocator.Allocate(900 * 1024, 1);
 			AR_EXPECT_SUCCESS(fillResult);
 
-			Result<U8*> allocationResult = allocator.Allocate(200 * 1024, 0);
+			Result<U8*> allocationResult = allocator.Allocate(200 * 1024, 1);
 			AR_EXPECT_ERROR(allocationResult, ErrorCode::OUT_OF_MEMORY);
 
 			return Result<void>::Success();

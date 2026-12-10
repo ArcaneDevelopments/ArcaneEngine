@@ -16,7 +16,12 @@ namespace Arcane {
 		UNEXPECTED_VALUE,
 
 		OUT_OF_MEMORY,
-		SYSTEM_ERROR
+		SYSTEM_ERROR,
+
+		NO_PERMISSION,
+		FILE_EXISTS,
+		FILE_DOES_NOT_EXIST,
+		FILE_IN_USE,
 	};
 
 	template<typename T>

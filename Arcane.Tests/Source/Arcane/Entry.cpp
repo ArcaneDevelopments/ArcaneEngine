@@ -6,6 +6,8 @@
 #include <Arcane/Tests/System/Memory/HeapAllocator.hpp>
 #include <Arcane/Tests/System/Memory/UniquePtr.hpp>
 #include <Arcane/Tests/System/Memory/SharedPtr.hpp>
+
+#include <Arcane/Tests/System/File/File.hpp>
 #include <Arcane/Tests/Data/Buffer.hpp>
 #include <Arcane/Test.hpp>
 
@@ -42,6 +44,8 @@ int main(void) {
 	failedTestCount += Arcane::Tests::RunSharedPtrTests();
 
 	failedTestCount += Arcane::Tests::RunBufferTests();
+
+	failedTestCount += Arcane::Tests::RunFileTests();
 
 	return (failedTestCount > 0) ? 1 : 0;
 }

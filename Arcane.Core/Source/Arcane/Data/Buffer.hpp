@@ -10,21 +10,21 @@ namespace Arcane {
 	template<typename T = U8>
 	class View {
 	public:
-		View();
-		View(const T* begin, const T* end);
-		View(const T* data, U64 length);
+		constexpr View();
+		constexpr View(const T* begin, const T* end);
+		constexpr View(const T* data, U64 length);
 
-		View<T> GetView(U64 offset, U64 length) const;
+		constexpr View<T> GetView(U64 offset, U64 length) const;
 
 		template<typename U>
-		View<U> As() const;
+		constexpr View<U> As() const;
 
-		inline B8 IsValid() const { return mData != nullptr; }
-		inline const T* GetBegin() const { return mData; }
-		inline const T* GetEnd() const { return mData + mLength; }
+		constexpr inline B8 IsValid() const { return mData != nullptr; }
+		constexpr inline const T* GetBegin() const { return mData; }
+		constexpr inline const T* GetEnd() const { return mData + mLength; }
 
-		inline const T* GetData() const { return mData; }
-		inline U64 GetLength() const { return mLength; }
+		constexpr inline const T* GetData() const { return mData; }
+		constexpr inline U64 GetLength() const { return mLength; }
 
 	private:
 		const T* mData;
@@ -63,7 +63,7 @@ namespace Arcane {
 	template<typename T = U8>
 	class Buffer {
 	public:
-		static Result<Buffer> Create(IAllocator& allocator, U64 length, U64 alignment = alignof(T));
+		static Result<Buffer> Allocate(IAllocator& allocator, U64 length, U64 alignment = alignof(T));
 
 		Buffer();
 		Buffer(const Buffer<T>& copy) = delete;
@@ -73,6 +73,7 @@ namespace Arcane {
 		~Buffer();
 
 		Result<void> Deallocate();
+		Result<void> Resize(U64 length);
 
 		View<T> GetView(U64 offset, U64 length) const; 
 		Slice<T> GetSlice(U64 offset, U64 length); 
@@ -99,26 +100,35 @@ namespace Arcane {
 	void Move(const Slice<T>& source, const Slice<T>& destination);
 
 	template<typename T>
-	View<T>::View()
+	void Fill(const Slice<T>& slice, U8 byte);
+
+	template<typename T>
+	inline void Zero(const Slice<T>& slice) { Fill<T>(slice, 0); }
+
+	template<typename T>
+	B8 Compare(const View<T>& a, const View<T>& b);
+
+	template<typename T>
+	constexpr View<T>::View()
 		: mData(nullptr), mLength(0) { }
 
 	template<typename T>
-	View<T>::View(const T* begin, const T* end)
+	constexpr View<T>::View(const T* begin, const T* end)
 		: mData(begin), mLength(end - begin) { }
 
 	template<typename T>
-	View<T>::View(const T* data, U64 length)
+	constexpr View<T>::View(const T* data, U64 length)
 		: mData(data), mLength(length) { }
 
 	template<typename T>
-	View<T> View<T>::GetView(U64 offset, U64 length) const {
+	constexpr View<T> View<T>::GetView(U64 offset, U64 length) const {
 		if (offset + length > mLength) return View<T>{};
 		return View<T>{ mData + offset, length };
 	}
 
 	template<typename T>
 	template<typename U>
-	View<U> View<T>::As() const {
+	constexpr View<U> View<T>::As() const {
 		const U64 byteLength = mLength * sizeof(T);
 		if (byteLength % sizeof(U) != 0) return View<U>{};
 		return View<U>{ reinterpret_cast<const U*>(mData), byteLength / sizeof(U) };
@@ -157,7 +167,7 @@ namespace Arcane {
 	}
 
 	template<typename T>
-	Result<Buffer<T>> Buffer<T>::Create(IAllocator &allocator, U64 length, U64 alignment) {
+	Result<Buffer<T>> Buffer<T>::Allocate(IAllocator &allocator, U64 length, U64 alignment) {
 		if (!allocator.IsValid()) return Result<Buffer<T>>::Error(ErrorCode::INVALID_ARGUMENT, "Allocator is not valid.");
 
 		Buffer<T> buffer{};
@@ -217,6 +227,24 @@ namespace Arcane {
 	}
 
 	template<typename T>
+	Result<void> Buffer<T>::Resize(U64 length) {
+		if (!IsValid()) return Result<void>::Error(ErrorCode::INVALID_OBJECT, "This buffer is invalid.");
+		if (mLength >= length) return Result<void>::Success();
+
+		mLength = length;
+
+		Result<T*> allocationResult = mAllocator->Allocate<T>(mLength);
+		if (allocationResult.IsError()) return Result<void>::FromError(allocationResult);
+
+		Result<void> deallocationResult = mAllocator->Deallocate(reinterpret_cast<U8*>(mData));
+		if (deallocationResult.IsError()) return Result<void>::FromError(deallocationResult);
+
+		mData = allocationResult.GetValue();
+
+		return Result<void>::Success();
+	}
+
+	template<typename T>
 	View<T> Buffer<T>::GetView(U64 offset, U64 length) const {
 		if (offset + length > mLength) return View<T>{};
 		return View<T>{ mData + offset, length };
@@ -230,6 +258,7 @@ namespace Arcane {
 
 	template<typename T>
 	void Copy(const View<T>& source, const Slice<T>& destination) {
+		if (!source.IsValid() || !destination.IsValid()) return;
 		if (source.GetLength() != destination.GetLength()) return;	
 		CopyMemory(
 				reinterpret_cast<const U8*>(source.GetData()),
@@ -239,11 +268,31 @@ namespace Arcane {
 	
 	template<typename T>
 	void Move(const Slice<T>& source, const Slice<T>& destination) {
+		if (!source.IsValid() || !destination.IsValid()) return;
 		if (source.GetLength() != destination.GetLength()) return;	
 		MoveMemory(
 				reinterpret_cast<U8*>(source.GetData()),
 				reinterpret_cast<U8*>(destination.GetData()),
 				source.GetLength() * sizeof(T));
+	}
+
+	template<typename T>
+	B8 Compare(const View<T>& a, const View<T>& b) {
+		if (!a.IsValid() || !b.IsValid()) return false;
+		if (a.GetLength() != b.GetLength()) return false;
+		return CompareMemory(
+				reinterpret_cast<const U8*>(a.GetData()),
+				reinterpret_cast<const U8*>(b.GetData()),
+				a.GetLength() * sizeof(T));
+	}
+
+	template<typename T>
+	void Fill(const Slice<T>& slice, U8 byte) {
+		if (!slice.IsValid()) return;
+		FillMemory(
+				reinterpret_cast<U8*>(slice.GetData()),
+				slice.GetLength(),
+				byte);
 	}
 
 }

@@ -5,7 +5,7 @@ namespace Arcane {
 
 	B8 IsValidMemoryAlignment(U64 alignment) {
 		return
-			alignment == 0 || 
+			alignment == 1 || 
 			alignment == 2 || 
 			alignment == 4 || 
 			alignment == 8 || 
@@ -27,9 +27,17 @@ namespace Arcane {
 		FillMemory(source, length, 0);
 	}
 
-	void CopyMemory(const U8* source, U8 *destination, U64 length);
-	void MoveMemory(U8* source, U8 *destination, U64 length);
-	
+	void CopyMemory(const U8* source, U8 *destination, U64 length) {
+		__builtin_memcpy(destination, source, length);
+	}
+
+	void MoveMemory(U8* source, U8 *destination, U64 length) {
+		__builtin_memmove(destination, source, length);
+	}
+
+	B8 CompareMemory(const U8 *a, const U8 *b, U64 length) {
+		return __builtin_memcmp(a, b, length) == 0;
+	}
 
 	Result<LinearAllocator> LinearAllocator::Create(U64 length) {
 		LinearAllocator allocator{};

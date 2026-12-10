@@ -30,7 +30,7 @@ namespace Arcane::Tests {
 
 			HeapAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Create(allocator, 256);
+			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Allocate(allocator, 256);
 			AR_EXPECT_SUCCESS(bufferCreateResult);
 
 			return Result<void>::Success();
@@ -39,7 +39,7 @@ namespace Arcane::Tests {
 		Result<void> CreationWithInvalidAllocatorFails() {
 			HeapAllocator allocator{};
 
-			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Create(allocator, 256);
+			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Allocate(allocator, 256);
 			AR_EXPECT_ERROR(bufferCreateResult, ErrorCode::INVALID_ARGUMENT);
 
 			Buffer<U32> buffer = Move(bufferCreateResult.GetValue());
@@ -54,7 +54,7 @@ namespace Arcane::Tests {
 
 			HeapAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Create(allocator, 0);
+			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Allocate(allocator, 0);
 			AR_EXPECT_ERROR(bufferCreateResult, ErrorCode::INVALID_ARGUMENT);
 
 			Buffer<U32> buffer = Move(bufferCreateResult.GetValue());
@@ -69,7 +69,7 @@ namespace Arcane::Tests {
 
 			HeapAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Create(allocator, 256, 3);
+			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Allocate(allocator, 256, 3);
 			AR_EXPECT_ERROR(bufferCreateResult, ErrorCode::INVALID_ARGUMENT);
 
 			Buffer<U32> buffer = Move(bufferCreateResult.GetValue());
@@ -88,7 +88,7 @@ namespace Arcane::Tests {
 			AR_EXPECT_SUCCESS(fillResult);
 
 
-			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Create(allocator, 512 * 1024, 16);
+			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Allocate(allocator, 512 * 1024, 16);
 			AR_EXPECT_ERROR(bufferCreateResult, ErrorCode::OUT_OF_MEMORY);
 
 			Buffer<U32> buffer = Move(bufferCreateResult.GetValue());
@@ -103,7 +103,7 @@ namespace Arcane::Tests {
 
 			HeapAllocator allocator = Move(allocatorCreateResult.GetValue());
 
-			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Create(allocator, 256);
+			Result<Buffer<U32>> bufferCreateResult = Buffer<U32>::Allocate(allocator, 256);
 			AR_EXPECT_SUCCESS(bufferCreateResult);
 
 			Buffer<U32> buffer = Move(bufferCreateResult.GetValue());

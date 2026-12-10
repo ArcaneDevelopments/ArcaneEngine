@@ -56,6 +56,7 @@ namespace Arcane {
 	void ZeroMemory(U8* source, U64 length);
 	void CopyMemory(const U8* source, U8 *destination, U64 length);
 	void MoveMemory(U8* source, U8 *destination, U64 length);
+	B8 CompareMemory(const U8* a, const U8 *b, U64 length);
 
 	class IAllocator {
 	public:
@@ -309,8 +310,14 @@ namespace Arcane {
 	template<typename T>
 	class UniquePtr {
 	public:
+		template<typename U>
+		friend class UniquePtr;
+
 		template<typename... Args>
 		static Result<UniquePtr<T>> Create(IAllocator& allocator, Args&&... args);
+
+		template<typename U>
+		static UniquePtr<T> From(UniquePtr<U>&& other);
 
 		UniquePtr();
 		UniquePtr(const UniquePtr<T>& copy) = delete;
@@ -327,6 +334,9 @@ namespace Arcane {
 		inline const T* GetPointer() const { return mPointer; }
 		inline T& GetReference() { return *mPointer; }
 		inline const T& GetReference() const { return *mPointer; }
+
+		inline T* operator->() { return mPointer; }
+		inline const T* operator->() const { return mPointer; }
 
 		inline IAllocator* GetAllocator() const { return mAllocator; }
 	private:
@@ -355,6 +365,9 @@ namespace Arcane {
 		inline const T& GetReference() const { return *mBlock->Pointer; }
 		inline U64 GetReferenceCount() const { return mBlock->Count; }
 
+		inline T* operator->() { return mBlock->Pointer; }
+		inline const T* operator->() const { return mBlock->Pointer; }
+
 		inline B8 IsValid() const { return mBlock != nullptr; }
 	private:
 		struct Block {
@@ -381,6 +394,19 @@ namespace Arcane {
 		pointer.mPointer = ConstructAt(pointer.mPointer, Forward<Args>(args)...);
 
 		return Result<UniquePtr<T>>::Success(pointer);
+	}
+
+	template<typename T>
+	template<typename U>
+	UniquePtr<T> UniquePtr<T>::From(UniquePtr<U>&& other) {
+		UniquePtr<T> pointer{};
+
+		pointer.mAllocator = other.mAllocator;
+		pointer.mPointer = reinterpret_cast<U*>(other.mPointer);
+
+		other.mPointer = nullptr;
+
+		return pointer;
 	}
 
 	template<typename T>
