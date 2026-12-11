@@ -13,14 +13,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Download premake 
-        run: |
-          git clone https://github.com/premake-core/premake ./premake5
-          make -f Bootstrap.mak linux PLATFORM=x64
+      - name: Clone premake 
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: premake-core/premake
+          path: premake
+
+      - name: Build premake
+        run: make -f Bootstrap.mak linux
 
       - name: Generate build files
         run: |
-          ./premake5/bin/releases/premake5 gmake
+          ./premake/bin/releases/premake5 gmake
 
       - name: Build project (Debug) 
         run: |
@@ -45,14 +49,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Download premake 
-        run: |
-          git clone https://github.com/premake-core/premake ./premake5
-          make -f Bootstrap.mak linux PLATFORM=ARM64
+      - name: Clone premake 
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: premake-core/premake
+          path: premake
+
+      - name: Build premake
+        run: make -f Bootstrap.mak linux PLATFORM=ARM64
 
       - name: Generate build files
         run: |
-          ./premake5/bin/releases/premake5 gmake
+          ./premake/bin/releases/premake5 gmake
 
       - name: Generate build files
         run: |
