@@ -20,7 +20,9 @@ jobs:
           path: premake
 
       - name: Build premake
-        run: make -f Bootstrap.mak linux
+        run: |
+          cd premake
+          make -f Bootstrap.mak linux
 
       - name: Generate build files
         run: |
@@ -56,7 +58,9 @@ jobs:
           path: premake
 
       - name: Build premake
-        run: make -f Bootstrap.mak linux PLATFORM=ARM64
+        run: |
+          cd premake
+          make -f Bootstrap.mak linux PLATFORM=ARM64
 
       - name: Generate build files
         run: |
