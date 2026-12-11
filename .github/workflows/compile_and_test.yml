@@ -78,10 +78,6 @@ jobs:
         run: |
           ./premake/bin/release/premake5 gmake
 
-      - name: Generate build files
-        run: |
-          ./premake5 gmake
-
       - name: Build project (Debug) 
         run: |
           make -C ./Build config=debug_aarch64 -j
