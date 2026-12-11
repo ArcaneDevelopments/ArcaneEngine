@@ -32,7 +32,7 @@ jobs:
 
       - name: Generate build files
         run: |
-          ./premake/bin/releases/premake5 gmake
+          ./premake/bin/release/premake5 gmake
 
       - name: Build project (Debug) 
         run: |
@@ -76,7 +76,7 @@ jobs:
 
       - name: Generate build files
         run: |
-          ./premake/bin/releases/premake5 gmake
+          ./premake/bin/release/premake5 gmake
 
       - name: Generate build files
         run: |
