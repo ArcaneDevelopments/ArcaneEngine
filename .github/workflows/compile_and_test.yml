@@ -25,11 +25,11 @@ jobs:
 
       - name: Build project (Debug) 
         run: |
-          make -C ./Build config=debug
+          make -C ./Build config=debug_x86_64
 
       - name: Build project (Release) 
         run: |
-          make -C ./Build config=release
+          make -C ./Build config=release_x86_64
 
       - name: Run tests (Debug)
         run: |
@@ -58,16 +58,16 @@ jobs:
 
       - name: Build project (Debug) 
         run: |
-          make -C ./Build config=debug
+          make -C ./Build config=debug_aarch64
 
       - name: Build project (Release) 
         run: |
-          make -C ./Build config=release
+          make -C ./Build config=release_aarch64
 
       - name: Run tests (Debug)
         run: |
-          ./Arcane.Tests/Binaries/Output/Debug/arm64/Arcane.Tests
+          ./Arcane.Tests/Binaries/Output/Debug/aarch64/Arcane.Tests
 
       - name: Run tests (Release)
         run: |
-          ./Arcane.Tests/Binaries/Output/Release/arm64/Arcane.Tests
+          ./Arcane.Tests/Binaries/Output/Release/aarch64/Arcane.Tests

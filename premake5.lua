@@ -1,6 +1,6 @@
 workspace "Arcane Engine"
 	configurations { "Debug", "Release" }
-	architecture { "x86_64", "ARM64" }
+	platforms { "x86_64", "arm64" }
 
 	location "./Build"
 
@@ -9,6 +9,12 @@ workspace "Arcane Engine"
 	include "./Arcane.Core"
 	include "./Arcane.Editor"
 	include "./Arcane.Tests"
+
+	filter "platforms:x86_64"
+		architecture "x86_64"
+	
+	filter "platforms:arm64"
+		architecture "aarch64"
 
 	filter "system:linux"
 		include "./Arcane.Backend.Linux"
