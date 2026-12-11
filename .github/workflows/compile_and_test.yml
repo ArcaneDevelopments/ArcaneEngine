@@ -34,11 +34,11 @@ jobs:
 
       - name: Build project (Debug) 
         run: |
-          make -C ./Build config=debug_x86_64
+          make -C ./Build config=debug_x86_64 -j
 
       - name: Build project (Release) 
         run: |
-          make -C ./Build config=release_x86_64
+          make -C ./Build config=release_x86_64 -j
 
       - name: Run tests (Debug)
         run: |
@@ -80,11 +80,11 @@ jobs:
 
       - name: Build project (Debug) 
         run: |
-          make -C ./Build config=debug_aarch64
+          make -C ./Build config=debug_aarch64 -j
 
       - name: Build project (Release) 
         run: |
-          make -C ./Build config=release_aarch64
+          make -C ./Build config=release_aarch64 -j
 
       - name: Run tests (Debug)
         run: |
