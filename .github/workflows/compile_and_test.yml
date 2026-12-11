@@ -16,7 +16,7 @@ jobs:
       - name: Clone premake 
         uses: actions/checkout@v7.0.1
         with:
-          repository: premake-core/premake
+          repository: premake/premake-core
           path: premake
 
       - name: Build premake
@@ -52,7 +52,7 @@ jobs:
       - name: Clone premake 
         uses: actions/checkout@v7.0.1
         with:
-          repository: premake-core/premake
+          repository: premake/premake-core
           path: premake
 
       - name: Build premake
