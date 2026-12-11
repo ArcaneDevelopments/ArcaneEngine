@@ -5,8 +5,8 @@ project "Arcane.Backend.Linux"
 	language "C++"
 	cppdialect "C++20"
 
-	targetdir "./Binaries/Output/%{cfg.buildcfg}/"
-	objdir "./Binaries/Intermediate/%{cfg.buildcfg}/"
+	targetdir "./Binaries/Output/%{cfg.buildcfg}/%{cfg.architecture}/"
+	objdir "./Binaries/Intermediate/%{cfg.buildcfg}/%{cfg.architecture}/"
 	
 	stl "None"
 	warnings "Extra"

@@ -1,5 +1,7 @@
 workspace "Arcane Engine"
 	configurations { "Debug", "Release" }
+	architecture { "x86_64", "ARM64" }
+
 	location "./Build"
 
 	toolset "gcc"

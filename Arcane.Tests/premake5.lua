@@ -5,8 +5,8 @@ project "Arcane.Tests"
 	language "C++"
 	cppdialect "C++20"
 
-	targetdir "./Binaries/Output/%{cfg.buildcfg}/"
-	objdir "./Binaries/Intermediate/%{cfg.buildcfg}/"
+	targetdir "./Binaries/Output/%{cfg.buildcfg}/%{cfg.architecture}/"
+	objdir "./Binaries/Intermediate/%{cfg.buildcfg}/%{cfg.architecture}/"
 	
 	warnings "Extra"
 

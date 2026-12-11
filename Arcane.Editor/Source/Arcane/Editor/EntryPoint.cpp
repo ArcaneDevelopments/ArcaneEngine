@@ -3,13 +3,7 @@
 
 namespace Arcane {
 
-	I32 ThreadFunc() {
-
-	}
-
 	I32 GeneralMain() {
-		Result<HeapAllocator> heapAllocatorCreateResult = HeapAllocator::Create(1024 * 1024);
-		Result<UniquePtr<IThread>> threadCreateResult = IThread::Create();
 		return 0;
 	}
 

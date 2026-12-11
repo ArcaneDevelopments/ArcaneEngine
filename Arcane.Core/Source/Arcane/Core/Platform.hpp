@@ -27,7 +27,9 @@
 /**
  * This macro is defined if the x86-64 architecture is detected.
  */
-#		define AR_PLATFORM_ARCHITECTURE_X86_64 1
+#		define AR_PLATFORM_ARCHITECTURE_AMD64 1
+#	elif defined(__aarch64__)
+#		define AR_PLATFORM_ARCHITECTURE_ARM64 1
 #	else
 #		error "Unsupported architecture."
 #	endif
