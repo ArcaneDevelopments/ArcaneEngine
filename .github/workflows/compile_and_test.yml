@@ -13,6 +13,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      - name: Install libuuid
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y uuid-dev
+
       - name: Clone premake 
         uses: actions/checkout@v7.0.1
         with:
@@ -50,6 +55,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+
+      - name: Install libuuid
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y uuid-dev
 
       - name: Clone premake 
         uses: actions/checkout@v7.0.1
