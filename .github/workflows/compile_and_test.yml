@@ -13,15 +13,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Download and extract premake
+      - name: Download premake 
         run: |
-          wget -q https://github.com/premake/premake-core/releases/download/v5.0.0/premake-5.0.0-linux-glibc-2.43.tar.gz
-          tar xvf premake-5.0.0-linux-glibc-2.43.tar.gz
-          chmod +x ./premake5
+          git clone https://github.com/premake-core/premake ./premake5
+          make -f Bootstrap.mak linux PLATFORM=x64
 
       - name: Generate build files
         run: |
-          ./premake5 gmake
+          ./premake5/bin/releases/premake5 gmake
 
       - name: Build project (Debug) 
         run: |
@@ -46,11 +45,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Download and extract premake
+      - name: Download premake 
         run: |
-          wget -q https://github.com/premake/premake-core/releases/download/v5.0.0/premake-5.0.0-linux-glibc-2.43.tar.gz
-          tar xvf premake-5.0.0-linux-glibc-2.43.tar.gz
-          chmod +x ./premake5
+          git clone https://github.com/premake-core/premake ./premake5
+          make -f Bootstrap.mak linux PLATFORM=ARM64
+
+      - name: Generate build files
+        run: |
+          ./premake5/bin/releases/premake5 gmake
 
       - name: Generate build files
         run: |
