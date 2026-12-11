@@ -14,7 +14,7 @@ workspace "Arcane Engine"
 		architecture "x86_64"
 	
 	filter "platforms:arm64"
-		architecture "aarch64"
+		architecture "arm64"
 
 	filter "system:linux"
 		include "./Arcane.Backend.Linux"

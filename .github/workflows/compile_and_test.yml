@@ -88,8 +88,8 @@ jobs:
 
       - name: Run tests (Debug)
         run: |
-          ./Arcane.Tests/Binaries/Output/Debug/arm64/Arcane.Tests
+          ./Arcane.Tests/Binaries/Output/Debug/AARCH64/Arcane.Tests
 
       - name: Run tests (Release)
         run: |
-          ./Arcane.Tests/Binaries/Output/Release/arm64/Arcane.Tests
+          ./Arcane.Tests/Binaries/Output/Release/AARCH64/Arcane.Tests
