@@ -37,6 +37,9 @@ project "Arcane.Core"
 		}
 
 	filter "system:linux"
+		buildoptions { "-pthread" }
+		linkoptions { "-pthread" }
+
 		links {
 			"Arcane.Backend.Linux"
 		}

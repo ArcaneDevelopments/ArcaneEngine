@@ -22,6 +22,8 @@ namespace Arcane {
 		FILE_EXISTS,
 		FILE_DOES_NOT_EXIST,
 		FILE_IN_USE,
+
+		DEADLOCK
 	};
 
 	template<typename T>

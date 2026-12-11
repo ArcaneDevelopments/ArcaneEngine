@@ -47,5 +47,6 @@ int main(void) {
 
 	failedTestCount += Arcane::Tests::RunFileTests();
 
+
 	return (failedTestCount > 0) ? 1 : 0;
 }

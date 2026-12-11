@@ -36,3 +36,7 @@ project "Arcane.Editor"
 			"AR_PLATFORM_BUILD_CONFIG_RELEASE=1"
 		}
 		optimize "Speed"
+
+	filter "system:linux"
+		buildoptions { "-pthread" }
+		linkoptions { "-pthread" }
