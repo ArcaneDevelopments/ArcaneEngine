@@ -6,9 +6,9 @@ on:
       - 'development'
 
 jobs:
-  compile_test_linux:
-    name: 'Compile and Test (Linux)'
-    runs-on: ubuntu-latest
+  compile_test_linux_x64:
+    name: 'Compile and Test (Linux x64)'
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -38,3 +38,36 @@ jobs:
       - name: Run tests (Release)
         run: |
           ./Arcane.Tests/Binaries/Output/Release/x86_64/Arcane.Tests
+
+  compile_test_linux_arm64:
+    name: 'Compile and Test (Linux arm64)'
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Download and extract premake
+        run: |
+          wget -q https://github.com/premake/premake-core/releases/download/v5.0.0/premake-5.0.0-linux-glibc-2.43.tar.gz
+          tar xvf premake-5.0.0-linux-glibc-2.43.tar.gz
+          chmod +x ./premake5
+
+      - name: Generate build files
+        run: |
+          ./premake5 gmake
+
+      - name: Build project (Debug) 
+        run: |
+          make -C ./Build config=debug
+
+      - name: Build project (Release) 
+        run: |
+          make -C ./Build config=release
+
+      - name: Run tests (Debug)
+        run: |
+          ./Arcane.Tests/Binaries/Output/Debug/arm64/Arcane.Tests
+
+      - name: Run tests (Release)
+        run: |
+          ./Arcane.Tests/Binaries/Output/Release/arm64/Arcane.Tests
