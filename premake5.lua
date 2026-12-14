@@ -1,14 +1,14 @@
-workspace "Arcane Engine"
-	configurations { "Debug", "Release" }
+workspace "arcane"
+	configurations { "debug", "release" }
 	platforms { "x86_64", "arm64" }
 
-	location "./Build"
+	location "./build"
 
 	toolset "gcc"
 
-	include "./Arcane.Core"
-	include "./Arcane.Editor"
-	include "./Arcane.Tests"
+	include "./arcane.core"
+	include "./arcane.editor"
+	include "./arcane.tests"
 
 	filter "platforms:x86_64"
 		architecture "x86_64"
@@ -17,4 +17,4 @@ workspace "Arcane Engine"
 		architecture "arm64"
 
 	filter "system:linux"
-		include "./Arcane.Backend.Linux"
+		include "./arcane.backend.linux"

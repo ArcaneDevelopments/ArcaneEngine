@@ -1,7 +1,5 @@
-Build
-Binaries
+build
+bin
+bin-int
 .cache
 compile_commands.json
-
-\
-\\
