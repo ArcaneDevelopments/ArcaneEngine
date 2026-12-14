@@ -36,19 +36,19 @@ jobs:
 
       - name: Build project (Debug) 
         run: |
-          make -C ./Build config=debug_x86_64 -j
+          make -c ./build config=debug_x86_64 -j
 
       - name: Build project (Release) 
         run: |
-          make -C ./Build config=release_x86_64 -j
+          make -c ./build config=release_x86_64 -j
 
       - name: Run tests (Debug)
         run: |
-          ./Arcane.Tests/Binaries/Output/Debug/x86_64/Arcane.Tests
+          ./arcane.tests/bin/debug/x86_64/arcane.tests
 
       - name: Run tests (Release)
         run: |
-          ./Arcane.Tests/Binaries/Output/Release/x86_64/Arcane.Tests
+          ./arcane.tests/bin/release/x86_64/arcane.tests
 
   compile_test_linux_arm64:
     name: 'Compile and Test (Linux arm64)'
@@ -80,16 +80,16 @@ jobs:
 
       - name: Build project (Debug) 
         run: |
-          make -C ./Build config=debug_arm64 -j
+          make -c ./build config=debug_arm64 -j
 
       - name: Build project (Release) 
         run: |
-          make -C ./Build config=release_arm64 -j
+          make -c ./build config=release_arm64 -j
 
       - name: Run tests (Debug)
         run: |
-          ./Arcane.Tests/Binaries/Output/Debug/AARCH64/Arcane.Tests
+          ./arcane.tests/bin/debug/AARCH64/arcane.tests
 
       - name: Run tests (Release)
         run: |
-          ./Arcane.Tests/Binaries/Output/Release/AARCH64/Arcane.Tests
+          ./arcane.tests/bin/release/AARCH64/arcane.tests
