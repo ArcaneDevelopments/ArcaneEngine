@@ -1,4 +1,5 @@
 #include "./allocator.hpp"
+#include "arcane/core/result.hpp"
 
 namespace arcane {
 
@@ -47,6 +48,18 @@ namespace arcane {
 		_pointer = new_pointer + length;
 
 		return Result<u8*>::success(new_pointer);
+	}
+
+	Result<u8*> LinearAllocator::reallocate(
+			u8* old,
+			u64 length,
+			u64 alignment) {
+
+		AR_DISCARD(old);
+		AR_DISCARD(length);
+		AR_DISCARD(alignment);
+
+		return Result<u8*>::error(ErrorCode::UNSUPPORTED);
 	}
 
 	Result<PoolAllocator> PoolAllocator::create(u64 capacity, u64 elementLength, u64 elementAlignment) {
@@ -108,9 +121,26 @@ namespace arcane {
 		return Result<u8*>::success(block);
 	}
 
+	Result<u8*> PoolAllocator::reallocate(
+			u8* pointer,
+			u64 length,
+			u64 alignment) {
+
+		AR_DISCARD(pointer);
+		AR_DISCARD(length);
+		AR_DISCARD(alignment);
+
+		return Result<u8*>::error(ErrorCode::UNSUPPORTED);
+	}
+
 	Result<void> PoolAllocator::deallocate(u8* pointer) {
-		if (!is_valid()) return Result<void>::error(ErrorCode::INVALID_OBJECT);
-		if (_address > pointer || pointer >= _address + _capacity) return Result<void>::error(ErrorCode::INVALID_ARGUMENT);
+		if (!is_valid()) {
+			return Result<void>::error(ErrorCode::INVALID_OBJECT);
+		}
+
+		if (_address > pointer || pointer >= _address + _capacity) {
+			return Result<void>::error(ErrorCode::INVALID_ARGUMENT);
+		}
 
 		u8* free_list = reinterpret_cast<u8*>(_free_list);
 		_free_list = reinterpret_cast<u8**>(pointer);
@@ -121,14 +151,20 @@ namespace arcane {
 		return Result<void>::success();
 	}
 
-	Result<StackAllocator> StackAllocator::Create(u64 length) {
-		if (length == 0) return Result<StackAllocator>::error(ErrorCode::INVALID_ARGUMENT);
+	Result<StackAllocator> StackAllocator::create(u64 length) {
+		if (length == 0) {
+			return Result<StackAllocator>::error(ErrorCode::INVALID_ARGUMENT);
+		}
 
 		StackAllocator allocator{};
 		allocator._capacity = length;
 
-		Result<u8*> allocate_result = allocate_virtual(length, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
-		if (allocate_result.is_error()) return Result<StackAllocator>::error(allocate_result);
+		Result<u8*> allocate_result =
+			allocate_virtual(length, MEMORY_ACCESS_READ | MEMORY_ACCESS_WRITE);
+
+		if (allocate_result.is_error()) {
+			return Result<StackAllocator>::error(allocate_result);
+		}
 
 		allocator._address = allocate_result.value();
 		allocator._marker = allocator._address;
@@ -164,6 +200,18 @@ namespace arcane {
 		_marker = aligned_address + length;
 
 		return Result<u8*>::success(aligned_address);
+	}
+
+	Result<u8*> StackAllocator::reallocate(
+			u8* pointer,
+			u64 length,
+			u64 alignment) {
+
+		AR_DISCARD(pointer);
+		AR_DISCARD(length);
+		AR_DISCARD(alignment);
+
+		return Result<u8*>::error(ErrorCode::UNSUPPORTED);
 	}
 	
 	Result<void> StackAllocator::roll_back(Marker marker) {
@@ -234,12 +282,60 @@ namespace arcane {
 		return Result<u8*>::success(reinterpret_cast<u8*>(entry + 1));
 	}
 
+	Result<u8*> HeapAllocator::reallocate(
+			u8* pointer,
+			u64 length,
+			u64 alignment) {
+
+		if (!is_valid()) {
+			return Result<u8*>::error(ErrorCode::INVALID_OBJECT);
+		}
+
+		AR_DISCARD(alignment);
+
+		Entry* current_entry = reinterpret_cast<Entry*>(pointer) - 1;
+
+		Entry* available_entry = find_available_entry(length);
+		if (available_entry == nullptr) {
+			return Result<u8*>::error(ErrorCode::OUT_OF_MEMORY);
+		}
+
+		u8* new_data = reinterpret_cast<u8*>(available_entry + 1);
+
+		copy_memory(
+				pointer,
+				new_data,	
+				current_entry->length);
+
+		zero_memory(
+				reinterpret_cast<u8*>(pointer),
+				current_entry->length);
+
+		current_entry->is_occupied = false;
+
+		Entry* next_entry = calculate_next_entry(current_entry);
+
+		if (next_entry != nullptr && !next_entry->is_occupied) {
+			merge_consecutive_entries(current_entry);
+		}
+
+		return Result<u8*>::success(new_data);
+		
+	}
+
 	Result<void> HeapAllocator::deallocate(u8* pointer) {
-		if (!is_valid()) return Result<void>::error(ErrorCode::INVALID_OBJECT);
-		if (pointer < _address || pointer >= _address + _capacity) return Result<void>::error(ErrorCode::INVALID_ARGUMENT);
+		if (!is_valid()) {
+			return Result<void>::error(ErrorCode::INVALID_OBJECT);
+		}
+
+		if (pointer < _address || pointer >= _address + _capacity) {
+			return Result<void>::error(ErrorCode::INVALID_ARGUMENT);
+		}
 
 		Entry* entry = reinterpret_cast<Entry*>(pointer) - 1;
-		if (!entry->is_occupied) return Result<void>::error(ErrorCode::UNEXPECTED_VALUE);
+		if (!entry->is_occupied) {
+			return Result<void>::error(ErrorCode::UNEXPECTED_VALUE);
+		}
 
 		zero_memory(pointer, entry->length);
 

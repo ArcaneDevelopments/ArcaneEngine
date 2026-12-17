@@ -27,21 +27,21 @@ namespace arcane::tests {
 	namespace stack_allocator_tests {
 
 		Result<void> normal_creation_succeeds() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(1024 * 1024);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(1024 * 1024);
 			AR_EXPECT_SUCCESS(allocator_create_result);
 
 			return Result<void>::success();
 		}
 
 		Result<void> creation_with_invalid_length_fails() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(0);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(0);
 			AR_EXPECT_ERROR(allocator_create_result, ErrorCode::INVALID_ARGUMENT);
 
 			return Result<void>::success();
 		}
 
 		Result<void> normal_allocation_succeeds() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(1024 * 1024);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(1024 * 1024);
 			AR_EXPECT_SUCCESS(allocator_create_result);
 
 			StackAllocator allocator = move(allocator_create_result.value());
@@ -53,7 +53,7 @@ namespace arcane::tests {
 		}
 
 		Result<void> allocation_with_invalid_length_fails() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(1024 * 1024);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(1024 * 1024);
 			AR_EXPECT_SUCCESS(allocator_create_result);
 
 			StackAllocator allocator = move(allocator_create_result.value());
@@ -66,7 +66,7 @@ namespace arcane::tests {
 		}
 
 		Result<void> allocation_with_invalid_alignment_fails() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(1024 * 1024);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(1024 * 1024);
 			AR_EXPECT_SUCCESS(allocator_create_result);
 
 			StackAllocator allocator = move(allocator_create_result.value());
@@ -78,7 +78,7 @@ namespace arcane::tests {
 		}
 
 		Result<void> allocation_with_full_allocator_fails() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(1024 * 1024);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(1024 * 1024);
 			AR_EXPECT_SUCCESS(allocator_create_result);
 
 			StackAllocator allocator = move(allocator_create_result.value());
@@ -93,7 +93,7 @@ namespace arcane::tests {
 		}
 
 		Result<void> roll_back_to_marker_succeeds() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(1024 * 1024);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(1024 * 1024);
 			AR_EXPECT_SUCCESS(allocator_create_result);
 
 			StackAllocator allocator = move(allocator_create_result.value());
@@ -113,7 +113,7 @@ namespace arcane::tests {
 		}
 
 		Result<void> roll_back_to_invalid_marker_fails() {
-			Result<StackAllocator> allocator_create_result = StackAllocator::Create(1024 * 1024);
+			Result<StackAllocator> allocator_create_result = StackAllocator::create(1024 * 1024);
 			AR_EXPECT_SUCCESS(allocator_create_result);
 
 			StackAllocator allocator = move(allocator_create_result.value());

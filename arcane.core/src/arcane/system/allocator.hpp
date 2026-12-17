@@ -62,6 +62,8 @@ namespace arcane {
 		 */
 		Result<void> deallocate(u8*) override { return Result<void>::success(); }
 
+		Result<u8*> reallocate(u8* old, u64 length, u64 alignment) override;
+
 		inline b8 is_valid() const override { return _address != nullptr; } 
 
 		/**
@@ -125,6 +127,7 @@ namespace arcane {
 		 */
 		Result<u8*> allocate() { return allocate(_element_size, _element_alignment); }
 		Result<u8*> allocate(u64 length, u64 alignment) override;
+		Result<u8*> reallocate(u8* pointer, u64 length, u64 alignment) override;
 		Result<void> deallocate(u8* pointer) override;
 
 		inline b8 is_valid() const override { return _address != nullptr; }
@@ -154,7 +157,7 @@ namespace arcane {
 	public:
 		using Marker = u8*;
 
-		static Result<StackAllocator> Create(u64 length);
+		static Result<StackAllocator> create(u64 length);
 
 		StackAllocator();
 		StackAllocator(const StackAllocator& copy) = delete;
@@ -172,6 +175,7 @@ namespace arcane {
 		}
 
 		Result<u8*> allocate(u64 length, u64 alignment) override;
+		Result<u8*> reallocate(u8* pointer, u64 length, u64 alignment) override;
 		Result<void> deallocate(u8*) override { return Result<void>::success(); }
 		Result<void> roll_back(Marker marker);
 
@@ -217,6 +221,7 @@ namespace arcane {
 		}
 
 		Result<u8*> allocate(u64 length, u64 alignment) override;
+		Result<u8*> reallocate(u8* pointer, u64 length, u64 alignment) override;
 		Result<void> deallocate(u8* pointer) override;
 
 		void defragment();
@@ -237,6 +242,7 @@ namespace arcane {
 		b8 can_split_entry(Entry* entry, u64 length);
 		Entry* split_entry(Entry* entry, u64 size);
 		void merge_consecutive_entries(Entry* entry);
+		b8 expand_to(Entry* entry, u64 length);
 
 		u8* _address;
 		u64 _capacity;

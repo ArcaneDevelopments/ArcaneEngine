@@ -1,5 +1,6 @@
 build
 bin
 bin-int
+generated
 .cache
 compile_commands.json

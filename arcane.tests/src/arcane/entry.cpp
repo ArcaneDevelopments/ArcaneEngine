@@ -42,10 +42,11 @@ int main(void) {
 	failed_test_count += arcane::tests::run_unique_ptr_tests();
 	failed_test_count += arcane::tests::run_shared_ptr_tests();
 
+	// Data tests
 	failed_test_count += arcane::tests::run_buffer_tests();
 
+	// File tests
 	failed_test_count += arcane::tests::run_file_tests();
-
 
 	return (failed_test_count > 0) ? 1 : 0;
 }

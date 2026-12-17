@@ -1,49 +1,52 @@
-project "arcane.editor"
-	kind "ConsoleApp"
-	location "./build"
+project 'arcane.editor'
+	kind 'ConsoleApp'
+	location './build'
 
-	language "C++"
-	cppdialect "C++20"
+	language 'C++'
+	cppdialect 'C++20'
 
-	targetdir "./bin/%{cfg.buildcfg}/%{cfg.architecture}/"
-	objdir "./bin-int/%{cfg.buildcfg}/%{cfg.architecture}/"
+	targetdir './bin/%{cfg.buildcfg}/%{cfg.architecture}/'
+	objdir './bin-int/%{cfg.buildcfg}/%{cfg.architecture}/'
 
-	stl "None"
-	warnings "Extra"
+	stl 'None'
+	warnings 'Extra'
 
 	files {
-		"./src/**.cpp"
+		'./src/**.cpp'
 	}
 
 	includedirs {
-		"./src",
-		"%{wks.location}/../arcane.core/src"
+		'./src',
+		'%{wks.location}/../arcane.core/src'
 	}
 
 	links {
-		"arcane.core"
+		'arcane.core',
+		-- 'arcane.graphics.vulkan'
 	}
 
 	disablewarnings {
-		"maybe-uninitialized"
+		'maybe-uninitialized'
 	}
 
-	filter "configurations:debug"
+	filter 'configurations:debug'
 		defines {
-			"AR_PLATFORM_BUILD_CONFIG_DEBUG=1"
+			'AR_PLATFORM_BUILD_CONFIG_DEBUG=1'
 		}
-		symbols "On"
+		symbols 'On'
 
-	filter "configurations:release"
+	filter 'configurations:release'
 		defines {
-			"AR_PLATFORM_BUILD_CONFIG_RELEASE=1"
+			'AR_PLATFORM_BUILD_CONFIG_RELEASE=1'
 		}
-		optimize "Speed"
+		optimize 'Speed'
 
-	filter "system:linux"
-		buildoptions { "-pthread" }
-		linkoptions { "-pthread" }
+	filter 'system:linux'
+		buildoptions { '-pthread' }
+		linkoptions { '-pthread' }
 
 		links {
-			"arcane.backend.linux"
+			'wayland-client',
+			-- 'vulkan',
+			'arcane.backend.linux'
 		}

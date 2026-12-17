@@ -29,7 +29,7 @@ namespace arcane {
 		if (result == -1) {
 			if (errno == EACCES || errno == EPERM || errno == EROFS) return Result<void>::error(ErrorCode::NO_PERMISSION);
 			if (errno == EBUSY) return Result<void>::error(ErrorCode::FILE_IN_USE);	
-			if (errno == ENOENT) return Result<void>::error(ErrorCode::FILE_DOES_NOT_EXIST);
+			if (errno == ENOENT) return Result<void>::error(ErrorCode::NOT_FOUND);
 			return Result<void>::error(ErrorCode::SYSTEM_ERROR);
 		}
 
@@ -46,9 +46,12 @@ namespace arcane {
 		struct stat file_status{};
 		int result = stat(path_buffer, &file_status);	
 		if (result == -1) {
-			if (errno == EACCES) return Result<IFile::Info>::error(ErrorCode::NO_PERMISSION);
-			if (errno == ENOENT) return Result<IFile::Info>::error(ErrorCode::FILE_DOES_NOT_EXIST);
-			if (errno == ENOMEM) return Result<IFile::Info>::error(ErrorCode::OUT_OF_MEMORY);
+			if (errno == EACCES)
+				return Result<IFile::Info>::error(ErrorCode::NO_PERMISSION);
+			if (errno == ENOENT)
+				return Result<IFile::Info>::error(ErrorCode::NOT_FOUND);
+			if (errno == ENOMEM)
+				return Result<IFile::Info>::error(ErrorCode::OUT_OF_MEMORY);
 			return Result<IFile::Info>::error(ErrorCode::SYSTEM_ERROR);
 		}
 		
@@ -84,11 +87,16 @@ namespace arcane {
 
 		int descriptor = ::open(path_buffer.data(), open_flags, mode);
 		if (descriptor == -1) {
-			if (errno == EACCES) return Result<UniquePtr<IFile>>::error(ErrorCode::NO_PERMISSION);
-			if (errno == EEXIST) return Result<UniquePtr<IFile>>::error(ErrorCode::FILE_EXISTS);
-			if (errno == EINVAL) return Result<UniquePtr<IFile>>::error(ErrorCode::INVALID_ARGUMENT);
-			if (errno == ENOENT) return Result<UniquePtr<IFile>>::error(ErrorCode::FILE_DOES_NOT_EXIST);
-			if (errno == ENOMEM) return Result<UniquePtr<IFile>>::error(ErrorCode::OUT_OF_MEMORY);
+			if (errno == EACCES) 
+				return Result<UniquePtr<IFile>>::error(ErrorCode::NO_PERMISSION);
+			if (errno == EEXIST) 
+				return Result<UniquePtr<IFile>>::error(ErrorCode::FILE_EXISTS);
+			if (errno == EINVAL) 
+				return Result<UniquePtr<IFile>>::error(ErrorCode::INVALID_ARGUMENT);
+			if (errno == ENOENT) 
+				return Result<UniquePtr<IFile>>::error(ErrorCode::NOT_FOUND);
+			if (errno == ENOMEM) 
+				return Result<UniquePtr<IFile>>::error(ErrorCode::OUT_OF_MEMORY);
 			return Result<UniquePtr<IFile>>::error(ErrorCode::SYSTEM_ERROR);
 		}
 

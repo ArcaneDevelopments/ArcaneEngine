@@ -60,6 +60,9 @@ namespace arcane {
 		Result<void> release();
 		SharedPtr<T> share();
 
+		template<typename U>
+		inline SharedPtr<U> share_as();
+
 		inline T* pointer() { return _block->pointer; }
 		inline const T* pointer() const { return _block->pointer; }
 		inline T& reference() { return *_block->pointer; }
@@ -250,6 +253,18 @@ namespace arcane {
 		pointer._block->count.add_fetch(1, MemoryOrder::RELAXED);
 
 		return move(pointer);
+	}
+
+	template<typename T>
+	template<typename U>
+	SharedPtr<U> SharedPtr<T>::share_as() {
+		SharedPtr<U> pointer;
+		pointer._block = _block;
+		pointer._allocator = _allocator;
+
+		pointer._block->count.add_fetch(1, MemoryOrder::RELAXED);
+
+		return pointer;
 	}
 
 }

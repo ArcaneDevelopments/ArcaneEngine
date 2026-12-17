@@ -82,6 +82,7 @@ namespace arcane {
 		}
 
 		virtual Result<u8*> allocate(u64 size, u64 alignment) = 0;
+		virtual Result<u8*> reallocate(u8* pointer, u64 size, u64 alignment) = 0;
 		virtual Result<void> deallocate(u8* pointer) = 0;
 
 		virtual b8 is_valid() const = 0;
