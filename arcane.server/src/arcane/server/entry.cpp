@@ -65,9 +65,8 @@ int main(int argc, char* argv[]) {
 	std::printf("Listening...\n");
 
 	UniquePtr<ISocket> accepted_socket{};
-	while (!accepted_socket.is_valid()) {
-		IThread::sleep(Time::from_millis(10));
 
+	while (true) {
 		Result<UniquePtr<ISocket>> accept_result = socket->accept(allocator);
 
 		if (accept_result.is_error()) {
@@ -77,19 +76,20 @@ int main(int argc, char* argv[]) {
 		}
 
 		accepted_socket = move(accept_result.value());
-	}
-	std::printf("Socket accepted\n");
 
-	StringView message = String<>::view_of("Hello World!");
-	
-	Result<u64> bytes_sent = accepted_socket->send(message.as<u8>());
-	if (bytes_sent.is_error()) {
-		std::fprintf(stderr, "ERROR: Failed to send message: %d\n",
-				static_cast<int>(bytes_sent.error_code()));
-		return 1;
-	}
+		std::printf("Socket accepted\n");
 
-	std::printf("Sent bytes: %zu\n", bytes_sent.value());
+		StringView message = String<>::view_of("Hello World!");
+
+		Result<u64> bytes_sent = accepted_socket->send(message.as<u8>());
+		if (bytes_sent.is_error()) {
+			std::fprintf(stderr, "ERROR: Failed to send message: %d\n",
+					static_cast<int>(bytes_sent.error_code()));
+			return 1;
+		}
+
+		std::printf("Sent bytes: %zu\n", bytes_sent.value());
+	}
 
 	accepted_socket->close();
 	std::printf("Socket closed.\n");
