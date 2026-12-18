@@ -26,7 +26,7 @@ namespace arcane {
 			case ErrorCode::SYSTEM_ERROR: return String<>::view_of("An unknown system error occurred.");
 			case ErrorCode::NO_PERMISSION: return String<>::view_of("No permission");
 			case ErrorCode::FILE_EXISTS: return String<>::view_of("File already exists");
-			case ErrorCode::FILE_DOES_NOT_EXIST: return String<>::view_of("File does not exist");
+			case ErrorCode::NOT_FOUND: return String<>::view_of("Not found");
 			case ErrorCode::FILE_IN_USE: return String<>::view_of("File is in use by another program");
 			case ErrorCode::DEADLOCK: return String<>::view_of("A deadlock has been detected");
 			default: return String<>::view_of("Unknown error");

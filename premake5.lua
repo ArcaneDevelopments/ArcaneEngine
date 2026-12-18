@@ -1,3 +1,8 @@
+newoption {
+	trigger = 'headless',
+	description = 'Build the project without any frontend logic'
+}
+
 workspace 'arcane'
 	configurations { 'debug', 'release' }
 	platforms { 'x86_64', 'arm64' }
@@ -8,10 +13,11 @@ workspace 'arcane'
 
 	include './arcane.core'
 	include './arcane.editor'
-	-- include './arcane.tests'
+	include './arcane.tests'
 	include './arcane.server'
 
-	-- include './arcane.graphics.vulkan'
+	-- filter 'not options:headless'
+	-- 	include './arcane.graphics.vulkan'
 
 	filter 'platforms:x86_64'
 		architecture 'x86_64'

@@ -21,9 +21,13 @@ project 'arcane.editor'
 	}
 
 	links {
-		'arcane.core',
-		-- 'arcane.graphics.vulkan'
+		'arcane.core'
 	}
+
+	filter 'not options:headless'
+		links {
+			'arcane.graphics.vulkan'
+		}
 
 	disablewarnings {
 		'maybe-uninitialized'
@@ -46,7 +50,11 @@ project 'arcane.editor'
 		linkoptions { '-pthread' }
 
 		links {
-			'wayland-client',
-			-- 'vulkan',
 			'arcane.backend.linux'
+		}
+
+	filter { 'system:linux', 'not options:headless' }
+		links {
+			'wayland-client',
+			'vulkan'
 		}

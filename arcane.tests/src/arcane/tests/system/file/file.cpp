@@ -85,7 +85,7 @@ namespace arcane::tests {
 			HeapAllocator allocator = move(allocator_create_result.value());
 
 			Result<UniquePtr<IFile>> file_open_result = IFile::open(allocator, NON_EXISTENT_FILEPATH, IFile::AccessRights::READ_ONLY, 0);
-			AR_EXPECT_ERROR(file_open_result, ErrorCode::FILE_DOES_NOT_EXIST);
+			AR_EXPECT_ERROR(file_open_result, ErrorCode::NOT_FOUND);
 
 			return Result<void>::success();
 		}

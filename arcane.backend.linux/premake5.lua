@@ -1,15 +1,25 @@
-os.mkdir('./generated')
-local xml = 
-	os.outputof('pkg-config --variable=pkgdatadir wayland-protocols') ..
-	'/stable/xdg-shell/xdg-shell.xml'
+local wayland_location = 
+	os.outputof('pkg-config --variable=pkgdatadir wayland-protocols')
 
-os.execute(
-	'wayland-scanner client-header ' ..
-	xml .. ' ./generated/xdg-shell-client-protocol.h')
+if (not wayland_location == '') then
 
-os.execute(
-	'wayland-scanner private-code ' ..
-	xml .. ' ./generated/xdg-shell-client-protocol.c')
+	os.mkdir('./generated')
+
+	local xml =
+		wayland_location ..
+		'/stable/xdg-shell/xdg-shell.xml'
+
+	os.execute(
+		'wayland-scanner client-header ' ..
+		xml ..
+		' ./generated/xdg-shell-client-protocol.h')
+
+	os.execute(
+		'wayland-scanner private-code ' ..
+		xml ..
+		' ./generated/xdg-shell-client-protocol.c')
+
+end
 
 project 'arcane.backend.linux'
 	kind 'StaticLib'
@@ -28,6 +38,11 @@ project 'arcane.backend.linux'
 		'./src/**.cpp',
 		'./generated/**.c'
 	}
+
+	filter 'options:headless'
+		removefiles {
+			'./src/arcane/backend/linux/wayland/**.cpp'
+		}
 
 	includedirs {
 		'%{wks.location}/../arcane.core/src',

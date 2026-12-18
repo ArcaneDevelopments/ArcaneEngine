@@ -28,9 +28,8 @@ namespace arcane {
 		}
 
 		UniquePtr<ISocket> socket = move(socket_create_result.value());
-
 		Result<void> connect_result = socket->connect(
-				String<>::view_of("127.0.0.1"),
+				String<>::view_of("72.62.49.233"),
 				4250);
 
 		if (connect_result.is_error()) {
@@ -43,6 +42,7 @@ namespace arcane {
 
 		StaticBuffer<c8, 64> receive_buffer{};
 
+		printf("Receiving...\n");
 		Result<u64> receive_result =
 			socket->receive(receive_buffer.slice(0, 13).as<u8>());
 

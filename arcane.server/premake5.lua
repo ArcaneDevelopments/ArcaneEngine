@@ -45,6 +45,7 @@ project 'arcane.server'
 		linkoptions { '-pthread' }
 
 		links {
-			'wayland-client',
 			'arcane.backend.linux'
 		}
+
+

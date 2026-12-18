@@ -37,9 +37,11 @@ int main(int argc, char* argv[]) {
 
 	StringView address = String<>::view_of("0.0.0.0");
 
+	u16 port = 4250;
+
 	Result<void> bind_result = socket->bind(
 			address,
-			4250);
+			port);
 
 	if (bind_result.is_error()) {
 		std::fprintf(stderr, "ERROR: Failed to bind socket to address: %d\n",
@@ -47,11 +49,10 @@ int main(int argc, char* argv[]) {
 		return 1;
 	}
 
-	std::printf("Socket bound to address %.*s at port %.*s\n",
+	std::printf("Socket bound to address %.*s at port %d\n",
 			static_cast<int>(address.length()),
 			address.data(),
-			static_cast<int>(port.length()),
-			port.data());
+			static_cast<i32>(port));
 
 	Result<void> listen_result = socket->listen(5);
 
